@@ -1,3 +1,4 @@
+import { BlazeRaid } from "./blaze-raid/BlazeRaid";
 import Link from "next/link";
 import { PwaMenuActions } from "./pwa-register";
 import { SITE_NAME, SITE_URL } from "./site";
@@ -198,9 +199,31 @@ const games = [
       </div>
     ),
   },
+  {
+    href: "/blaze-raid",
+    number: "09",
+    title: "赤焰突击",
+    description: "二段跳越过火线，冲刺躲开弹幕，击败八关的机甲首领。",
+    action: "开始突击",
+    className: "blaze-raid-card",
+    preview: (
+      // Use the same local cover as the game's offline title screen.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/blaze-raid/cover.webp" alt="" loading="lazy" />
+    ),
+  },
 ];
 
 export default function GamesHome() {
+  return (
+    <>
+      <BlazeRaid featured arcadeActions={<PwaMenuActions />} />
+      <GameLibrary />
+    </>
+  );
+}
+
+function GameLibrary() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -230,7 +253,7 @@ export default function GamesHome() {
         operatingSystem: "Any",
         url: SITE_URL,
         description:
-          "数独、迷宫、英文单词寻踪与原创休闲小游戏组成的中文 PWA 游戏合集。",
+          "包含赤焰突击、数独、迷宫、英文单词寻踪等动作与益智游戏的中文 PWA 游戏合集。",
         offers: {
           "@type": "Offer",
           price: 0,
@@ -241,7 +264,7 @@ export default function GamesHome() {
   };
 
   return (
-    <main className="hub-shell">
+    <main className="hub-shell" id="library">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -261,7 +284,7 @@ export default function GamesHome() {
         <div className="hub-actions">
           <Link href="/history">历史成绩</Link>
           <PwaMenuActions />
-          <span className="hub-count">八款小游戏 · 随时开局</span>
+          <span className="hub-count">九款小游戏 · 随时开局</span>
         </div>
       </header>
 
@@ -275,7 +298,7 @@ export default function GamesHome() {
           </h1>
         </div>
         <p>
-          八款轻量小游戏，不用注册进度也会留在当前设备。支持离线游玩，
+          九款轻量小游戏，不用注册进度也会留在当前设备。支持离线游玩，
           也可以分别安装到手机主屏幕。
         </p>
       </section>

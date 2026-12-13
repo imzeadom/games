@@ -1,5 +1,4 @@
-const CACHE_NAME = "paper-arcade-v11";
-// Previous cache identifier: paper-arcade-v10. Upgrade removes older caches below.
+const CACHE_NAME = "paper-arcade-v12";
 const ASSET_REFERENCE_PATTERN =
   /(?:\/assets\/|assets\/|\.\.?\/)[A-Za-z0-9_./-]+\.(?:css|js|woff2?)/g;
 const APP_SHELL = [
@@ -13,7 +12,9 @@ const APP_SHELL = [
   "/maze/carrot.webp",
   "/crossword",
   "/hanzi-listen",
+  "/hanzi-listen-card.png",
   "/block-puzzle",
+  "/blaze-raid",
   "/tools/dice",
   "/tools/counter",
   "/history",
@@ -24,6 +25,7 @@ const APP_SHELL = [
   "/manifest-sky-hop.webmanifest",
   "/manifest-twilight.webmanifest",
   "/manifest-block-puzzle.webmanifest",
+  "/manifest-blaze-raid.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
   "/icon-1024-192.png",
@@ -32,6 +34,32 @@ const APP_SHELL = [
   "/icon-sky-512.png",
   "/sky-hop-background.png",
   "/sky-lark.png",
+  "/blaze-raid/cover.webp",
+  "/blaze-raid/logo.webp",
+  "/blaze-raid/icon-192.png",
+  "/blaze-raid/icon-512.png",
+  "/blaze-raid/harbor.webp",
+  "/blaze-raid/factory.webp",
+  "/blaze-raid/fortress.webp",
+  "/blaze-raid/aurora.webp",
+  "/blaze-raid/canyon.webp",
+  "/blaze-raid/abyss.webp",
+  "/blaze-raid/foundry.webp",
+  "/blaze-raid/orbit.webp",
+  "/blaze-raid/raid.woff2",
+  "/blaze-raid/raid-body.woff2",
+  "/blaze-raid/cast/hero.png",
+  "/blaze-raid/cast/soldier.png",
+  "/blaze-raid/cast/drone.png",
+  "/blaze-raid/cast/turret.png",
+  "/blaze-raid/cast/spider.png",
+  "/blaze-raid/cast/ship.png",
+  "/blaze-raid/cast/mech.png",
+  "/blaze-raid/cast/wolf.png",
+  "/blaze-raid/cast/scorpion.png",
+  "/blaze-raid/cast/jelly.png",
+  "/blaze-raid/cast/dragon.png",
+  "/blaze-raid/cast/seraph.png",
   "/favicon.ico",
 ];
 
@@ -60,7 +88,10 @@ function isCacheableAsset(request, url) {
   return (
     ["font", "image", "manifest", "script", "style"].includes(
       request.destination,
-    ) || url.pathname.startsWith("/assets/")
+    ) ||
+    url.pathname.startsWith("/assets/") ||
+    // Phaser loads textures with XHR, which has an empty request.destination.
+    url.pathname.startsWith("/blaze-raid/")
   );
 }
 

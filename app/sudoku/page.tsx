@@ -409,7 +409,7 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="返回纸上游戏厅">
+        <Link className="brand" href="/#library" aria-label="返回纸上游戏厅">
           <span className="brand-mark" aria-hidden="true">
             九
           </span>

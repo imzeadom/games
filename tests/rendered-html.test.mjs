@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import test from "node:test";
+import { CAST, STAGE_ART } from "../app/blaze-raid/assets.ts";
+import { STAGES } from "../app/blaze-raid/simulation.ts";
 
 const projectRoot = new URL("../", import.meta.url);
 
@@ -30,7 +32,7 @@ async function render(pathname = "/") {
 
 test("server-renders the game hub and route-specific PWA metadata", async () => {
   const routes = [
-    ["/", "纸上游戏厅｜八款轻松小游戏与实用工具", "manifest.webmanifest"],
+    ["/", "纸上游戏厅｜九款小游戏与实用工具", "manifest.webmanifest"],
     ["/sudoku", "纸上数独｜纸上游戏厅", "manifest-sudoku.webmanifest"],
     ["/1024", "合成 1024｜纸上游戏厅", "manifest-1024.webmanifest"],
     ["/sky-hop", "云雀跃｜纸上游戏厅", "manifest-sky-hop.webmanifest"],
@@ -54,6 +56,11 @@ test("server-renders the game hub and route-specific PWA metadata", async () => 
       "方块星阵｜纸上游戏厅",
       "manifest-block-puzzle.webmanifest",
     ],
+    [
+      "/blaze-raid",
+      "赤焰突击｜纸上游戏厅",
+      "manifest-blaze-raid.webmanifest",
+    ],
     ["/privacy", "隐私说明｜纸上游戏厅", "manifest.webmanifest"],
   ];
 
@@ -69,7 +76,49 @@ test("server-renders the game hub and route-specific PWA metadata", async () => 
       /rel="manifest"[^>]+crossorigin="use-credentials"|crossorigin="use-credentials"[^>]+rel="manifest"/,
     );
     assert.doesNotMatch(html, /codex-preview|Your site is taking shape/);
+    if (pathname === "/") {
+      assert.match(html, /id="library"/);
+      assert.match(html, /href="\/blaze-raid"/);
+      assert.match(html, /赤焰突击/);
+      assert.match(html, /小兔收集水滴/);
+    } else if (pathname !== "/blaze-raid") {
+      // Randomised games render a loading screen until the client mounts.
+      const page = /<main class="(?:loading-screen|block-loading)"/.test(html)
+        ? await readFile(new URL(`app${pathname}/page.tsx`, projectRoot), "utf8")
+        : html;
+      assert.match(page, /href="\/#library"/, `Missing game library return link on ${pathname}`);
+    }
+    if (pathname === "/history") {
+      assert.match(html, /value="blaze-raid">赤焰突击<\/option>/);
+    }
   }
+});
+
+test("preloads the Blaze Raid standalone entry, textures and fonts for offline play", async () => {
+  const publicDir = new URL("../public/", import.meta.url);
+  const manifest = JSON.parse(
+    await readFile(new URL("manifest-blaze-raid.webmanifest", publicDir), "utf8"),
+  );
+  assert.equal(manifest.start_url, "/blaze-raid");
+  const worker = await readFile(new URL("sw.js", publicDir), "utf8");
+  assert.ok(worker.includes(JSON.stringify(manifest.start_url)));
+  assert.match(worker, /"\/manifest-blaze-raid\.webmanifest"/);
+  const files = await readdir(new URL("blaze-raid/", publicDir), { recursive: true });
+  const art = files
+    .filter((name) => /\.(png|webp|jpg|svg|woff2)$/.test(name))
+    .map((name) => `/blaze-raid/${name.replaceAll("\\", "/")}`);
+  const cached = [...worker.matchAll(/"(\/blaze-raid\/[^"]+)"/g)]
+    .map((match) => match[1]);
+  assert.ok(art.includes("/blaze-raid/cover.webp"));
+  assert.equal(STAGE_ART.length, STAGES.length);
+  const scenes = STAGE_ART.map((entry) => entry.backdrop);
+  const bosses = STAGE_ART.map((entry) => CAST[entry.boss]);
+  assert.equal(new Set(scenes).size, STAGES.length);
+  assert.equal(new Set(bosses).size, STAGES.length);
+  for (const path of [...scenes, ...bosses]) {
+    assert.ok(art.includes(path), `Missing stage artwork at ${path}`);
+  }
+  assert.deepEqual(cached.sort(), art.sort());
 });
 
 test("ships animated games, original art, privacy, and discovery assets", async () => {
@@ -193,10 +242,14 @@ test("ships animated games, original art, privacy, and discovery assets", async 
   assert.match(twilight, /gamma \/ 12/);
   assert.match(privacy, /不接入广告、行为分析、营销追踪/);
   assert.match(privacyActions, /paper-arcade-block-puzzle-v1/);
+  assert.match(privacyActions, /paper-arcade:blaze-raid:v1/);
   assert.match(site, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.match(llms, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.doesNotMatch(llms, /paper-sudoku-games/);
-  assert.match(serviceWorker, /paper-arcade-v10/);
+  assert.match(serviceWorker, /const CACHE_NAME = "paper-arcade-v12"/);
+  for (const image of ["/maze/rabbit.webp", "/maze/carrot.webp", "/hanzi-listen-card.png"]) {
+    assert.ok(serviceWorker.includes(JSON.stringify(image)), `Missing offline artwork at ${image}`);
+  }
   assert.match(serviceWorker, /twilight-canopy/);
   assert.match(serviceWorker, /crossword/);
   assert.match(serviceWorker, /hanzi-listen/);
@@ -330,5 +383,5 @@ test("counter tool has durable owner-scoped data plumbing", async () => {
   assert.match(api, /const db = await getDb\(\)/);
   assert.match(detailApi, /const db = await getDb\(\)/);
   assert.match(hosting, /"d1": "DB"/);
-  assert.match(serviceWorker, /paper-arcade-v10/);
+  assert.match(serviceWorker, /"\/tools\/counter"/);
 });

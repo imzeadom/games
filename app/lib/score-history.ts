@@ -6,7 +6,8 @@ export type GameId =
   | "maze"
   | "crossword"
   | "hanzi-listen"
-  | "block-puzzle";
+  | "block-puzzle"
+  | "blaze-raid";
 
 export type ScoreEntry = {
   id: string;

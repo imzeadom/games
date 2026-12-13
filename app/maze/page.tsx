@@ -582,7 +582,7 @@ export default function MazeGame() {
   return (
     <main className={`maze-shell maze-story-${story}`}>
       <header className="game-nav">
-        <Link href="/" className="back-link">
+        <Link href="/#library" className="back-link">
           ← 游戏厅
         </Link>
         <div className="nav-actions">

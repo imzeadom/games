@@ -14,6 +14,7 @@ Canonical URL: https://games.imzeadom.chatgpt.site/
 - [Crossword 单词寻踪](https://games.imzeadom.chatgpt.site/crossword): 在交叉字母中寻找英文单词，并通过中文释义和简单例句学习词汇。
 - [听音找汉字](https://games.imzeadom.chatgpt.site/hanzi-listen): 听普通话读音，在 500 个常用汉字中找出正确答案，也支持家长自定义字库。
 - [方块星阵](https://games.imzeadom.chatgpt.site/block-puzzle): 拖放三组拼块，填满横行或竖列触发消除，包含连消、清空奖励与救援重抽。
+- [赤焰突击](https://games.imzeadom.chatgpt.site/blaze-raid): 横版像素射击游戏，支持键盘和触屏操作，包含二段跳、冲刺和八场机甲首领战。
 
 ## Tools
 

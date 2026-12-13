@@ -1,0 +1,26 @@
+{
+  "name": "赤焰突击",
+  "short_name": "赤焰突击",
+  "description": "横版像素射击游戏。在八座机械据点间跳跃、冲刺，挑战各关首领。",
+  "start_url": "/blaze-raid",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#101521",
+  "theme_color": "#101521",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/blaze-raid/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/blaze-raid/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

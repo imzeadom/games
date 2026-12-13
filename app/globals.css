@@ -3057,6 +3057,12 @@ footer {
   letter-spacing: 0.1em;
 }
 
+@media (max-width: 1040px) {
+  .game-library {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 900px) {
   .hub-hero {
     grid-template-columns: 1fr;
@@ -3065,10 +3071,6 @@ footer {
 
   .hub-hero > p {
     max-width: 470px;
-  }
-
-  .game-library {
-    grid-template-columns: 1fr 1fr;
   }
 
   .merge-layout,
@@ -3888,10 +3890,6 @@ footer {
 }
 
 @media (max-width: 1040px) {
-  .game-library {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .twilight-layout {
     grid-template-columns: 1fr;
     gap: 26px;
@@ -4097,6 +4095,14 @@ footer {
   border-color: #f1c46f;
   background: #f1c46f;
   color: #223d36;
+}
+
+.blaze-raid-card .card-preview img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 80% 20%;
 }
 
 .block-puzzle-card .card-preview {

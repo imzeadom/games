@@ -35,14 +35,19 @@ const MANIFESTS = {
     href: "/manifest-block-puzzle.webmanifest",
     label: "安装方块星阵",
   },
+  "/blaze-raid": {
+    href: "/manifest-blaze-raid.webmanifest",
+    label: "安装赤焰突击",
+  },
 };
 
-type RefreshState = "idle" | "checking" | "updating";
+type RefreshState = "idle" | "checking" | "updating" | "retry";
 
 const REFRESH_LABELS: Record<RefreshState, string> = {
   idle: "强制刷新",
   checking: "检查更新…",
   updating: "载入新版…",
+  retry: "重试更新",
 };
 
 const SERVICE_WORKER_ENABLED = process.env.NODE_ENV === "production";
@@ -74,16 +79,17 @@ function installationHelpFor(userAgent: string) {
 
 function waitForActivation(worker: ServiceWorker) {
   if (worker.state === "activated" || worker.state === "redundant") {
-    return Promise.resolve();
+    return Promise.resolve(worker.state === "activated");
   }
 
-  return new Promise<void>((resolve) => {
-    const timeout = window.setTimeout(finish, 8_000);
+  return new Promise<boolean>((resolve) => {
+    // Installation includes the offline game assets and can take a while on mobile.
+    const timeout = window.setTimeout(finish, 60_000);
 
     function finish() {
       window.clearTimeout(timeout);
       worker.removeEventListener("statechange", onStateChange);
-      resolve();
+      resolve(worker.state === "activated");
     }
 
     function onStateChange() {
@@ -210,9 +216,10 @@ export function PwaRegister({ children }: { children: ReactNode }) {
 
 function PwaRefreshButton() {
   const [refreshState, setRefreshState] = useState<RefreshState>("idle");
+  const busy = refreshState === "checking" || refreshState === "updating";
 
   const forceRefresh = async () => {
-    if (refreshState !== "idle") return;
+    if (busy) return;
 
     setRefreshState("checking");
 
@@ -238,10 +245,15 @@ function PwaRefreshButton() {
         updateWorker =
           registration.installing ?? registration.waiting ?? updateWorker;
 
-        if (updateWorker && updateWorker !== registration.active) {
+        if (updateWorker && updateWorker.state !== "activated") {
           setRefreshState("updating");
-          updateWorker.postMessage({ type: "SKIP_WAITING" });
-          await waitForActivation(updateWorker);
+          if (updateWorker.state === "installed") {
+            updateWorker.postMessage({ type: "SKIP_WAITING" });
+          }
+          if (!(await waitForActivation(updateWorker))) {
+            setRefreshState("retry");
+            return;
+          }
         }
       }
     } catch (error) {
@@ -256,9 +268,9 @@ function PwaRefreshButton() {
       className="menu-pwa-button menu-refresh-button"
       type="button"
       onClick={forceRefresh}
-      disabled={refreshState !== "idle"}
-      aria-label="检查服务端更新并强制刷新"
-      aria-busy={refreshState !== "idle"}
+      disabled={busy}
+      aria-label={refreshState === "retry" ? "重试更新" : "检查服务端更新并强制刷新"}
+      aria-busy={busy}
     >
       <span aria-hidden="true">↻</span>
       <span className="menu-action-label">

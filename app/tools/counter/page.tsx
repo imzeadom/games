@@ -139,7 +139,7 @@ export default function CounterPage() {
   return (
     <main className="counter-shell">
       <header className="game-nav">
-        <Link href="/" className="back-link">← 游戏厅</Link>
+        <Link href="/#library" className="back-link">← 游戏厅</Link>
         <div className="nav-actions"><span>实用工具 · 云端保存</span><PwaMenuActions /></div>
       </header>
       <section className="counter-heading">

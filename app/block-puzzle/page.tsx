@@ -875,7 +875,7 @@ export default function BlockPuzzle() {
         aria-hidden={showRules || showGameOver}
         inert={showRules || showGameOver ? true : undefined}
       >
-        <Link className="block-round-button" href="/" aria-label="返回游戏厅">
+        <Link className="block-round-button" href="/#library" aria-label="返回游戏厅">
           <span aria-hidden="true">‹</span>
         </Link>
         <div className="block-score-strip">
@@ -1163,7 +1163,7 @@ export default function BlockPuzzle() {
             <button className="block-play-again" type="button" onClick={restart} autoFocus>
               再来一局
             </button>
-            <Link href="/">返回游戏厅</Link>
+            <Link href="/#library">返回游戏厅</Link>
           </section>
         </div>
       )}

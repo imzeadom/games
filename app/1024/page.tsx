@@ -334,7 +334,7 @@ export default function Merge1024() {
   return (
     <main className="merge-shell">
       <header className="game-nav">
-        <Link href="/" className="back-link">
+        <Link href="/#library" className="back-link">
           ← 游戏厅
         </Link>
         <div className="nav-actions">

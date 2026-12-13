@@ -1769,7 +1769,7 @@ export default function TwilightCanopy() {
   return (
     <main className="twilight-shell">
       <header className="game-nav twilight-nav">
-        <Link href="/" className="back-link">
+        <Link href="/#library" className="back-link">
           ← 游戏厅
         </Link>
         <div className="twilight-nav-actions">

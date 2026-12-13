@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <main className="privacy-shell">
       <header className="game-nav">
-        <Link href="/" className="back-link">
+        <Link href="/#library" className="back-link">
           ← 游戏厅
         </Link>
         <div className="nav-actions">
@@ -36,7 +36,8 @@ export default function PrivacyPage() {
             <span>01</span>
             <h2>保存在设备上的内容</h2>
             <p>
-              数独局面、1024 与方块星阵分数、汉字成绩和自定义汉字字库使用浏览器
+              数独局面、1024 与方块星阵分数、赤焰突击的解锁进度与最高分、
+              汉字成绩和自定义汉字字库使用浏览器
               localStorage 保存。PWA 服务工作线程会缓存页面、图标和原创游戏素材，以便离线游玩。
             </p>
           </section>
@@ -70,7 +71,7 @@ export default function PrivacyPage() {
         <PrivacyActions />
         <p className="privacy-note">
           本说明适用于本站游戏代码。托管平台账户与身份验证由平台独立提供并受其条款约束。
-          最后更新：2026 年 9 月 5 日。
+          最后更新于 2026 年 12 月 13 日。
         </p>
       </article>
     </main>

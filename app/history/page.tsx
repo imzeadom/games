@@ -21,6 +21,7 @@ const GAME_OPTIONS: { id: "all" | GameId; label: string }[] = [
   { id: "crossword", label: "单词寻踪" },
   { id: "hanzi-listen", label: "听音找汉字" },
   { id: "block-puzzle", label: "方块星阵" },
+  { id: "blaze-raid", label: "赤焰突击" },
 ];
 const PAGE_SIZE = 30;
 const DATE_FORMATTER = new Intl.DateTimeFormat("zh-CN", {
@@ -76,7 +77,7 @@ export default function ScoreHistory() {
   return (
     <main className="history-shell">
       <header className="game-nav">
-        <Link href="/" className="back-link">
+        <Link href="/#library" className="back-link">
           ← 游戏厅
         </Link>
         <div className="nav-actions">

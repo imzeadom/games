@@ -7,6 +7,7 @@ const GAME_STORAGE_KEYS = [
   "paper-arcade-1024",
   "paper-arcade-sky-hop-best",
   "paper-arcade-block-puzzle-v1",
+  "paper-arcade:blaze-raid:v1",
 ];
 
 export function PrivacyActions() {
