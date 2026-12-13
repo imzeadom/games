@@ -77,11 +77,16 @@ test("server-renders the game hub and route-specific PWA metadata", async () => 
     );
     assert.doesNotMatch(html, /codex-preview|Your site is taking shape/);
     if (pathname === "/") {
-      assert.match(html, /id="library"/);
-      assert.match(html, /href="\/blaze-raid"/);
+      assert.match(html, /<main class="hub-shell" id="library">/);
+      assert.doesNotMatch(html, /<section\b[^>]*\bclass="br-root\b/);
+      const raidCard = html.match(/<a\b[^>]*\bhref="\/blaze-raid"[^>]*>/)?.[0];
+      assert.match(raidCard ?? "", /class="game-card blaze-raid-card"/);
       assert.match(html, /赤焰突击/);
       assert.match(html, /小兔收集水滴/);
-    } else if (pathname !== "/blaze-raid") {
+    } else if (pathname === "/blaze-raid") {
+      assert.match(html, /<section\b[^>]*\bclass="br-root\b/);
+      assert.match(html, /<nav class="br-actions" aria-label="主菜单">/);
+    } else {
       // Randomised games render a loading screen until the client mounts.
       const page = /<main class="(?:loading-screen|block-loading)"/.test(html)
         ? await readFile(new URL(`app${pathname}/page.tsx`, projectRoot), "utf8")
@@ -246,7 +251,7 @@ test("ships animated games, original art, privacy, and discovery assets", async 
   assert.match(site, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.match(llms, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.doesNotMatch(llms, /paper-sudoku-games/);
-  assert.match(serviceWorker, /const CACHE_NAME = "paper-arcade-v12"/);
+  assert.match(serviceWorker, /const CACHE_NAME = "paper-arcade-v13"/);
   for (const image of ["/maze/rabbit.webp", "/maze/carrot.webp", "/hanzi-listen-card.png"]) {
     assert.ok(serviceWorker.includes(JSON.stringify(image)), `Missing offline artwork at ${image}`);
   }

@@ -193,10 +193,8 @@ function Modal({ title, close, children }: { title: string; close?: () => void; 
 }
 
 export function BlazeRaid({
-  featured = false,
   arcadeActions,
 }: {
-  featured?: boolean;
   arcadeActions?: ReactNode;
 }) {
   const root = useRef<HTMLElement>(null);
@@ -315,20 +313,11 @@ export function BlazeRaid({
 
   async function library() {
     if (full) await fullscreen();
-    if (!featured) {
-      window.location.assign("/#library");
-      return;
-    }
-    // Wait for the title to rejoin the page flow after leaving fullscreen.
-    requestAnimationFrame(() => {
-      window.location.hash = "library";
-      document.getElementById("library")?.scrollIntoView();
-    });
+    window.location.assign("/#library");
   }
 
   const handleKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey || !root.current) return;
-    if (featured && !full && root.current.getBoundingClientRect().bottom < innerHeight * 0.65) return;
     if (playing || screen === "loading") {
       const action = KEYS[e.code];
       if (action) {

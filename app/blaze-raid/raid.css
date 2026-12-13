@@ -374,9 +374,6 @@ body:has(.br-dialog[open]) {
   inset: 0;
   z-index: 80;
 }
-body:has(.br-root.br-active) .hub-shell {
-  display: none;
-}
 .br-dialog {
   color: var(--milk);
   background: none;
@@ -1196,13 +1193,4 @@ body:has(.br-root.br-active) .hub-shell {
   min-height: 36px;
   font-weight: 500;
   font-size: 14px;
-}
-#library {
-  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Raid, system-ui, sans-serif;
-}
-#library :is(.brand-mark, .brand strong, h1, h2, h3, .eyebrow) {
-  font-family: "STSong", "SimSun", Raid, serif;
-}
-#library .card-topline {
-  font-family: ui-monospace, monospace, Raid;
 }

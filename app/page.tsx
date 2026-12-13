@@ -1,4 +1,3 @@
-import { BlazeRaid } from "./blaze-raid/BlazeRaid";
 import Link from "next/link";
 import { PwaMenuActions } from "./pwa-register";
 import { SITE_NAME, SITE_URL } from "./site";
@@ -215,15 +214,6 @@ const games = [
 ];
 
 export default function GamesHome() {
-  return (
-    <>
-      <BlazeRaid featured arcadeActions={<PwaMenuActions />} />
-      <GameLibrary />
-    </>
-  );
-}
-
-function GameLibrary() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
