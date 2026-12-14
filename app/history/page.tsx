@@ -138,6 +138,7 @@ export default function ScoreHistory() {
               >
                 <option value="all">全部难度</option>
                 <option value="简单">简单</option>
+                <option value="普通">普通</option>
                 <option value="中等">中等</option>
                 <option value="困难">困难</option>
               </select>

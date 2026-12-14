@@ -13,7 +13,7 @@ export type ScoreEntry = {
   id: string;
   gameId: GameId;
   gameName: string;
-  difficulty?: "简单" | "中等" | "困难";
+  difficulty?: "简单" | "普通" | "中等" | "困难";
   score?: number;
   elapsed?: number;
   moves?: number;

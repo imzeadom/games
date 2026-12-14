@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { BOSS_CARDS } from "../app/blaze-raid/boss-cards.ts";
 import {
   createGame,
   stepGame,
   retryGame,
+  selectBossCard,
   STAGES,
   WIDTH,
   FLOOR,
@@ -180,14 +182,20 @@ function campaignInput(game) {
       const distance = s.x + s.width - p.x;
       return s.y === FLOOR && distance >= 20 && distance <= 50;
     });
-    return { right: true, fire: true, jump: gap || p.vy < 0 };
+    return {
+      right: true,
+      fire: true,
+      jump: gap || p.vy < 0,
+      burst: game.difficulty === "hard" && p.hp <= 4 && p.energy === 100,
+    };
   }
   // Retreat to the health pickup, turn towards the boss and evade its attacks.
   const dash = game.strikes.some((s) => Math.abs(p.x - s.x) < s.radius + 10 && s.ticks < 12);
   const jump = game.bullets.some(
-    (b) => b.hostile && b.x >= p.x && b.x < p.x + 84 && b.y > p.y - 80,
+    (b) => b.hostile && b.x >= p.x && b.x < p.x + 138 && b.y > p.y - 80,
   );
-  const left = p.x - game.camera > (p.facing < 0 ? 109 : 120) && !p.dash && !dash;
+  const safeBehind = !game.strikes.some((s) => s.x + s.radius + 10 < p.x);
+  const left = p.x - game.camera > (p.facing < 0 ? 109 : 120) && !p.dash && !dash && safeBehind;
   return {
     left,
     right: !left && p.facing < 0,
@@ -198,21 +206,28 @@ function campaignInput(game) {
   };
 }
 
-test("all eight stages and bosses can be cleared with normal inputs and continuous scoring", () => {
+function playCampaign(difficulty, card, random) {
   let score = 0;
   assert.equal(STAGES.length, 8);
   for (let i = 0; i < STAGES.length; i++) {
-    const game = createGame(i, score);
+    const game = createGame(i, score, difficulty, random);
     const log = [];
     while (game.status === "playing" && game.tick < 5000) {
       stepGame(game, campaignInput(game));
       for (const e of game.events) log.push(e.kind);
+      if (game.status === "drawing") {
+        assert.equal(new Set(game.bossHand).size, 3);
+        assert.equal(selectBossCard(game, card), true);
+        assert.equal(game.enemies[0].hp, game.enemies[0].maxHp);
+      }
     }
     assert.equal(game.status, "cleared", STAGES[i].name);
     assert.equal(game.camera, game.width - WIDTH);
     assert.ok(game.score > score);
-    assert.equal(log.filter((kind) => kind === "checkpoint").length, 2);
-    for (const event of ["jump", "dash", "hit", "pickup", "burst", "boss", "strike", "clear"]) {
+    assert.equal(log.filter((kind) => kind === "checkpoint").length, 3);
+    assert.equal(log.filter((kind) => kind === "draw").length, 1);
+    assert.equal(log.filter((kind) => kind === "clear").length, 1);
+    for (const event of ["jump", "dash", "hit", "pickup", "burst", "boss", "strike"]) {
       assert.ok(log.includes(event), `Missing ${event} on stage ${i}`);
     }
     const finalTick = game.tick;
@@ -220,6 +235,116 @@ test("all eight stages and bosses can be cleared with normal inputs and continuo
     stepGame(game, { fire: true });
     assert.equal(game.tick, finalTick);
     assert.equal(game.score, score);
+  }
+}
+
+const cards = Object.keys(BOSS_CARDS);
+for (const difficulty of ["normal", "hard"]) {
+  for (const [index, card] of cards.entries()) {
+    test(`all eight stages with continuous scoring, ${difficulty} difficulty and ${card}`, () => {
+      // Force one card into the draw without changing the game state or combat rules.
+      playCampaign(difficulty, card, () => (index + 0.5) / cards.length);
+    });
+  }
+}
+
+function startArena(difficulty = "normal", random = () => 0) {
+  const game = createGame(0, 500, difficulty, random);
+  game.player.x = game.width - WIDTH + 320;
+  while (!game.bossActive && game.tick < 10) stepGame(game, {});
+  assert.ok(game.bossActive);
+  return game;
+}
+
+test("hard mode changes enemy timing, projectile speed and both boss health bars", () => {
+  const normal = createGame();
+  const hard = createGame(0, 0, "hard");
+  assert.equal(normal.difficulty, "normal");
+  advance(normal, 30);
+  advance(hard, 30);
+  assert.ok(!normal.bullets.length && hard.bullets.length);
+  advance(normal, 10);
+  const speed = (b) => Math.hypot(b.vx, b.vy);
+  assert.ok(speed(hard.bullets[0]) > speed(normal.bullets[0]));
+  assert.ok(hard.enemies[0].fireCooldown < normal.enemies[0].fireCooldown);
+  const easyBoss = startArena();
+  const hardBoss = startArena("hard");
+  for (const game of [easyBoss, hardBoss]) {
+    game.enemies[0].hp = 1;
+    stepGame(game, { burst: true });
+    assert.equal(game.status, "drawing");
+    assert.equal(selectBossCard(game, game.bossHand[0]), true);
+  }
+  assert.ok(hardBoss.enemies[0].hp > easyBoss.enemies[0].hp);
+});
+
+test("drawing freezes combat, clears hazards and awards no kill or points until phase two", () => {
+  const game = startArena("hard");
+  const boss = game.enemies[0];
+  const [card, other] = game.bossHand;
+  assert.equal(selectBossCard(game, card), false);
+  game.player.hp = 2;
+  game.strikes.push({ x: game.player.x, radius: 100, ticks: 1 });
+  boss.hp = 1;
+  const hit = { x: boss.x, y: boss.y - 40, vx: 0, vy: 0, hostile: false, radius: 5 };
+  game.bullets.push(hit, { ...hit });
+  underFire(game);
+  stepGame(game, {});
+  assert.equal(game.status, "drawing");
+  assert.equal(game.bullets.length + game.strikes.length, 0);
+  assert.equal(game.player.hp, 2);
+  assert.equal(game.score, 500);
+  assert.equal(game.kills, 0);
+  const tick = game.tick;
+  advance(game, 120, { right: true, fire: true, burst: true });
+  assert.equal(game.tick, tick);
+  assert.equal(
+    selectBossCard(
+      game,
+      cards.find((id) => !game.bossHand.includes(id)),
+    ),
+    false,
+  );
+  assert.equal(selectBossCard(game, card), true);
+  assert.equal(selectBossCard(game, other), false);
+  assert.equal(game.bossCard, card);
+  assert.equal(game.player.hp, 4);
+  assert.equal(boss.hp, boss.maxHp);
+  const retry = retryGame(game);
+  assert.equal(retry.difficulty, "hard");
+  assert.equal(retry.bossCard, null);
+  assert.equal(retry.enemies[0].hp, boss.maxHp);
+  assert.equal(retry.score, 500);
+  boss.hp = 1;
+  stepGame(game, { burst: true });
+  assert.equal(game.status, "cleared");
+  assert.equal(game.kills, 1);
+  assert.ok(game.score > 500);
+});
+
+test("each card creates a distinct additional boss attack", () => {
+  for (const [index, card] of cards.entries()) {
+    const game = startArena("normal", () => (index + 0.5) / cards.length);
+    game.enemies[0].hp = 1;
+    stepGame(game, { burst: true });
+    selectBossCard(game, card);
+    advance(game, 74);
+    game.bullets = [];
+    stepGame(game, {});
+    if (card === "pulse") assert.equal(game.bullets.length, 14);
+    if (card === "wave")
+      assert.deepEqual(
+        game.bullets.map((b) => b.vy),
+        [0, 0],
+      );
+    if (card === "rock") assert.equal(game.bullets.filter((b) => b.bounces).length, 2);
+    if (card === "hail") assert.ok(game.bullets.filter((b) => b.appearance === "hail").length >= 4);
+    if (card === "thunder") {
+      assert.equal(game.strikes.length, 1);
+      advance(game, 36, { right: true });
+      assert.equal(game.strikes.length, 2);
+      assert.notEqual(game.strikes[0].x, game.strikes[1].x);
+    }
   }
 });
 

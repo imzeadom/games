@@ -1,4 +1,5 @@
 import { routes } from "./levels";
+import { drawBossCards, type BossCard } from "./boss-cards";
 
 // The game advances by one 60 Hz tick per step. All distances are world pixels.
 export const WIDTH = 960;
@@ -6,16 +7,18 @@ export const HEIGHT = 540;
 export const FLOOR = 450;
 export const MAX_HP = 6;
 export const DASH_CD = 60;
+export const DIFFICULTIES = { normal: "普通", hard: "困难" } as const;
+export type Difficulty = keyof typeof DIFFICULTIES;
 
 export const STAGES = [
-  { name: "黄昏港口", boss: "铁甲蛛王", width: 9020 },
-  { name: "霓虹工厂", boss: "夜枭战舰", width: 9680 },
-  { name: "云端要塞", boss: "熔核巨像", width: 10340 },
-  { name: "极光冰原", boss: "冰牙战狼", width: 10240 },
-  { name: "赤岩峡谷", boss: "狂沙巨蝎", width: 10900 },
-  { name: "深海遗迹", boss: "深渊水母", width: 10350 },
-  { name: "熔岩铸炉", boss: "炽焰魔龙", width: 11330 },
-  { name: "星环核心", boss: "星环主宰", width: 11880 },
+  { name: "黄昏港口", boss: "铁甲蛛王", width: 12030 },
+  { name: "霓虹工厂", boss: "夜枭战舰", width: 12910 },
+  { name: "云端要塞", boss: "熔核巨像", width: 13790 },
+  { name: "极光冰原", boss: "冰牙战狼", width: 13650 },
+  { name: "赤岩峡谷", boss: "狂沙巨蝎", width: 14530 },
+  { name: "深海遗迹", boss: "深渊水母", width: 13800 },
+  { name: "熔岩铸炉", boss: "炽焰魔龙", width: 15110 },
+  { name: "星环核心", boss: "星环主宰", width: 15840 },
 ] as const;
 
 export type Input = Partial<Record<"left" | "right" | "jump" | "fire" | "dash" | "burst", boolean>>;
@@ -77,6 +80,7 @@ export type GameEvent = Point & {
     | "pickup"
     | "checkpoint"
     | "boss"
+    | "draw"
     | "strike"
     | "clear"
     | "fail"
@@ -86,8 +90,9 @@ export type GameEvent = Point & {
 };
 
 export type Game = {
-  status: "playing" | "cleared" | "failed";
+  status: "playing" | "drawing" | "cleared" | "failed";
   stage: number;
+  difficulty: Difficulty;
   tick: number;
   score: number;
   kills: number;
@@ -97,6 +102,8 @@ export type Game = {
   width: number;
   checkpoint: number; // world x
   bossActive: boolean;
+  bossHand: readonly BossCard[];
+  bossCard: BossCard | null;
   player: Player;
   enemies: Enemy[];
   bullets: Bullet[];
@@ -118,22 +125,31 @@ function clamp(value: number, low: number, high: number) {
   return Math.max(low, Math.min(high, value));
 }
 
-function enemy(kind: EnemyKind, x: number, y: number, stage: number, id: number): Enemy {
-  const [width, height, hp] = {
+function enemy(
+  kind: EnemyKind,
+  x: number,
+  y: number,
+  stage: number,
+  id: number,
+  difficulty: Difficulty,
+): Enemy {
+  const [width, height, baseHp] = {
     drone: [76, 48, 2],
     trooper: [74, 72, 3 + Number(stage >= 2)],
     turret: [93, 64, 6 + Math.min(2, stage)],
     boss: [
-      [213, 168, 132],
-      [232, 160, 158],
-      [221, 226, 168],
-      [216, 142, 170],
-      [230, 176, 175],
-      [178, 180, 177],
-      [232, 184, 180],
-      [230, 220, 194],
+      [213, 168, 86],
+      [232, 160, 103],
+      [221, 226, 110],
+      [216, 142, 111],
+      [230, 176, 114],
+      [178, 180, 116],
+      [232, 184, 117],
+      [230, 220, 127],
     ][stage],
   }[kind];
+  // Each boss now has two health bars, with the same health in both phases.
+  const hp = kind === "boss" && difficulty === "hard" ? Math.round(baseHp * 1.2) : baseHp;
   return {
     kind,
     id,
@@ -149,11 +165,11 @@ function enemy(kind: EnemyKind, x: number, y: number, stage: number, id: number)
     vy: 0,
     facing: -1,
     flash: 0,
-    fireCooldown: 40 + (id % 4) * 8,
+    fireCooldown: (difficulty === "hard" ? 30 : 40) + (id % 4) * 8,
   };
 }
 
-function buildRoute(stage: number) {
+function buildRoute(stage: number, difficulty: Difficulty) {
   const width = STAGES[stage].width;
   const platforms: Platform[] = [];
   const enemies: Enemy[] = [];
@@ -166,7 +182,7 @@ function buildRoute(stage: number) {
     }
     for (const [x, y, size] of ledges) platforms.push({ x: start + x, y, width: size });
     for (const [kind, x, y = FLOOR] of guards) {
-      enemies.push(enemy(kind, start + x, y, stage, enemies.length));
+      enemies.push(enemy(kind, start + x, y, stage, enemies.length, difficulty));
     }
     for (const [kind, x, y = FLOOR - 32] of supplies) drops.push({ kind, x: start + x, y });
   }
@@ -174,12 +190,18 @@ function buildRoute(stage: number) {
   return { width, enemies, platforms, drops };
 }
 
-export function createGame(stage = 0, score = 0): Game {
+export function createGame(
+  stage = 0,
+  score = 0,
+  difficulty: Difficulty = "normal",
+  random = Math.random,
+): Game {
   const start = routes[stage][0].start;
   return {
     stage,
     score,
-    ...buildRoute(stage),
+    difficulty,
+    ...buildRoute(stage, difficulty),
     status: "playing",
     tick: 0,
     kills: 0,
@@ -190,6 +212,9 @@ export function createGame(stage = 0, score = 0): Game {
     checkpointScore: score,
     checkpointKills: 0,
     bossActive: false,
+    // Deal once per attempt. Simulation ticks and UI re-renders never reroll the hand.
+    bossHand: drawBossCards(random),
+    bossCard: null,
     bullets: [],
     strikes: [],
     events: [],
@@ -221,7 +246,7 @@ function enterArena(game: Game) {
   const x = game.width - 174;
   const y = [FLOOR, 273, FLOOR, FLOOR, FLOOR, 308, 284, 343][game.stage];
   game.bossActive = true;
-  game.enemies = [enemy("boss", x, y, game.stage, -1)];
+  game.enemies = [enemy("boss", x, y, game.stage, -1, game.difficulty)];
   game.bullets = [];
   game.strikes = [];
   game.drops = [{ x: game.camera + 125, y: FLOOR - 32, kind: "health" }];
@@ -229,8 +254,23 @@ function enterArena(game: Game) {
   game.events.push({ kind: "boss", x, y });
 }
 
+export function selectBossCard(game: Game, card: BossCard) {
+  if (game.status !== "drawing" || !game.bossHand.includes(card)) return false;
+  const boss = game.enemies[0];
+  boss.hp = boss.maxHp;
+  boss.x = boss.origin.x;
+  boss.y = boss.origin.y;
+  boss.age = boss.flash = boss.vx = boss.vy = 0;
+  game.bossCard = card;
+  game.player.hp = Math.min(MAX_HP, game.player.hp + 2);
+  game.player.invulnerable = Math.max(game.player.invulnerable, 60);
+  game.previous = {};
+  game.status = "playing";
+  return true;
+}
+
 export function retryGame(previous: Game): Game {
-  const game = createGame(previous.stage, previous.checkpointScore);
+  const game = createGame(previous.stage, previous.checkpointScore, previous.difficulty);
   const x = previous.checkpoint;
   game.kills = game.checkpointKills = previous.checkpointKills;
   game.checkpoint = game.player.x = x;
@@ -370,6 +410,13 @@ function damage(game: Game, e: Enemy, amount: number, point: Point) {
     game.events.push({ kind: "hit", x: point.x, y: point.y });
     return;
   }
+  if (e.kind === "boss" && !game.bossCard) {
+    game.status = "drawing";
+    game.bullets = [];
+    game.strikes = [];
+    game.events.push({ kind: "draw", x: e.x, y: e.y - e.height / 2 });
+    return;
+  }
   game.kills++;
   game.combo++;
   game.comboTicks = 156;
@@ -439,6 +486,7 @@ function playerAttack(game: Game, input: Input) {
 }
 
 function volley(game: Game, e: Enemy, count: number, speed: number, spacing = 0.19) {
+  if (game.difficulty === "hard") speed *= 1.15;
   const p = game.player;
   const x = e.x + e.facing * e.width * 0.35;
   const y = e.y - e.height * 0.47;
@@ -464,7 +512,8 @@ function updateGuard(game: Game, e: Enemy) {
   if (e.x >= game.camera && e.x <= game.camera + WIDTH && --e.fireCooldown <= 0) {
     const count = e.kind === "turret" ? 3 : 1;
     volley(game, e, count, 3.7 + extra * 0.62, 0.17);
-    e.fireCooldown = (e.kind === "turret" ? 110 : 100) - extra * 14;
+    const interval = (e.kind === "turret" ? 110 : 100) - extra * 14;
+    e.fireCooldown = game.difficulty === "hard" ? Math.round(interval * 0.8) : interval;
   }
 }
 
@@ -474,6 +523,7 @@ function mark(game: Game, x: number, radius: number, ticks: number) {
 
 // A radial pattern leaves widening lanes for a player who keeps their distance.
 function ring(game: Game, e: Enemy, rays: number, speed: number, offset: number) {
+  if (game.difficulty === "hard") speed *= 1.15;
   const x = e.x;
   const y = e.y - e.height / 2;
   for (let i = 0; i < rays; i++) {
@@ -577,7 +627,7 @@ function dragon(game: Game, e: Enemy, angry: boolean) {
 
 function starLord(game: Game, e: Enemy) {
   const t = e.age % 342;
-  const phase = 1 - e.hp / e.maxHp;
+  const phase = (game.bossCard ? 1 : 0.5) - (0.5 * e.hp) / e.maxHp;
   const orbit = (2 * Math.PI * t) / 342;
   e.x = e.origin.x - 132 * (1 - Math.cos(orbit));
   e.y = e.origin.y + 56 * Math.sin(orbit);
@@ -596,9 +646,52 @@ function starLord(game: Game, e: Enemy) {
   if (t === 251 || t === 296) volley(game, e, phase > 0.33 ? 5 : 3, 5.2, 0.19);
 }
 
+// The chosen attack runs alongside the boss's own movement and attacks.
+function cardAttack(game: Game, e: Enemy, card: BossCard) {
+  const t = e.age % (game.difficulty === "hard" ? 150 : 180);
+  if (t !== 75 && !(card === "thunder" && t === 111)) return;
+  const target = game.player.x;
+  if (card === "pulse") {
+    ring(game, e, 14, 3.8, e.age * 0.01);
+  } else if (card === "thunder") {
+    mark(game, target, 44, 48);
+  } else if (card === "wave") {
+    for (const vx of [-5.4, 5.4]) {
+      game.bullets.push({ x: e.x, y: FLOOR - 22, vx, vy: 0, radius: 14, hostile: true });
+    }
+    game.events.push({ kind: "enemyFire", x: e.x, y: FLOOR - 22 });
+  } else if (card === "hail") {
+    for (let x = game.camera + 138; x < game.camera + WIDTH; x += 155) {
+      game.bullets.push({
+        x,
+        y: 0,
+        vx: -1.35,
+        vy: 4.5,
+        radius: 11,
+        hostile: true,
+        appearance: "hail",
+      });
+    }
+  } else if (card === "rock") {
+    for (const side of [-1, 1]) {
+      game.bullets.push({
+        x: clamp(target + side * 142, game.camera + 18, game.camera + WIDTH - 18),
+        y: 0,
+        vx: -side * 2,
+        vy: 1,
+        gravity: 0.15,
+        radius: 15,
+        hostile: true,
+        appearance: "rock",
+        bounces: 1,
+      });
+    }
+  }
+}
+
 function updateBoss(game: Game, e: Enemy) {
   const t = e.age;
-  const angry = e.hp < e.maxHp / 2;
+  const angry = game.bossCard !== null;
   const target = game.player.x;
   if (game.stage === 0) {
     // A vertical strike marks the start of the ground charge.
@@ -643,6 +736,7 @@ function updateBoss(game: Game, e: Enemy) {
   else if (game.stage === 5) jellyfish(game, e, angry);
   else if (game.stage === 6) dragon(game, e, angry);
   else starLord(game, e);
+  if (game.bossCard) cardAttack(game, e, game.bossCard);
 }
 
 function updateEnemies(game: Game) {
@@ -691,7 +785,7 @@ function updateBullets(game: Game) {
       );
       if (hit) {
         damage(game, hit, 1, b);
-        if (game.status === "cleared") return;
+        if (game.status !== "playing") return;
         continue;
       }
     }
@@ -801,7 +895,9 @@ export function stepGame(game: Game, input: Input) {
   if (!game.bossActive) routeHazards(game);
   playerAttack(game, input);
   if (game.status === "playing") updateBullets(game);
-  game.enemies = game.enemies.filter((e) => e.hp > 0 && e.x > game.camera - e.width);
+  game.enemies = game.enemies.filter(
+    (e) => game.status === "drawing" || (e.hp > 0 && e.x > game.camera - e.width),
+  );
   if (game.status === "playing") updateHazards(game);
   game.previous = { ...input };
 }

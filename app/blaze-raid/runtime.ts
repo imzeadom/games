@@ -11,6 +11,7 @@ type Callbacks = {
   ready: () => void;
   hud: () => void;
   error: () => void;
+  draw: () => void;
   finish: () => void;
   options: () => { playing: boolean; shake: boolean };
 };
@@ -121,6 +122,10 @@ export function mount(
       this.accumulator += Math.min(delta, 100);
       let sync = false;
       while (this.accumulator >= frameTime) {
+        if (game.status === "drawing") {
+          this.accumulator = 0;
+          break;
+        }
         this.accumulator -= frameTime;
         this.fx.tick();
         if (game.status !== "playing") {
@@ -132,6 +137,7 @@ export function mount(
         for (const event of game.events) {
           audio.cue(event.kind);
           this.fx.add(event);
+          if (event.kind === "draw") cb.draw();
         }
         sync ||= game.tick % 4 === 0 || game.events.length > 0;
       }

@@ -346,6 +346,9 @@ export class RaidAudio {
       case "boss":
         for (const offset of [0, 0.27, 0.54]) play("sawtooth", 145, 330, 0.24, 0.14, offset);
         break;
+      case "draw":
+        chime([81, 76, 83], 0.12);
+        break;
       case "clear":
         chime([64, 71, 76, 80, 83, 80, 88], 0.13);
         break;

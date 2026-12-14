@@ -2,18 +2,35 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { recordScore } from "../lib/score-history";
-import { createGame, retryGame, STAGES, type Game } from "./simulation";
+import {
+  createGame,
+  retryGame,
+  selectBossCard,
+  STAGES,
+  DIFFICULTIES,
+  type Difficulty,
+  type Game,
+} from "./simulation";
 import { Controls, KEYS, formatScore } from "./controls";
 import { CAST, STAGE_ART } from "./assets";
 import { RaidAudio } from "./audio";
 import { Icon, Wordmark, type IconName } from "./icons";
 import { Battle } from "./Battle";
+import { BossDraft } from "./BossDraft";
 import "./raid.css";
 
 const STORAGE = "paper-arcade:blaze-raid:v1";
-const DEFAULT = { best: 0, cleared: 0, sound: true, music: true, shake: true };
+const DEFAULT = {
+  best: 0,
+  cleared: 0,
+  sound: true,
+  music: true,
+  shake: true,
+  difficulty: "normal" as Difficulty,
+};
 type Profile = typeof DEFAULT;
-type Screen = "title" | "loading" | "playing" | "paused" | "failed" | "cleared" | "error";
+type Screen =
+  "title" | "loading" | "playing" | "drawing" | "paused" | "failed" | "cleared" | "error";
 type Panel = "levels" | "help" | "settings";
 type Run = { game: Game; initial: number };
 
@@ -24,6 +41,7 @@ function loadProfile(): Profile {
     for (const flag of ["music", "sound", "shake"] as const) {
       if (typeof saved[flag] === "boolean") profile[flag] = saved[flag];
     }
+    if (saved.difficulty === "hard") profile.difficulty = "hard";
     if (Number.isSafeInteger(saved.best)) profile.best = Math.max(0, saved.best);
     if (Number.isInteger(saved.cleared))
       profile.cleared = Math.max(0, Math.min(STAGES.length, saved.cleared));
@@ -64,12 +82,16 @@ function Tool({ icon, label, onClick }: { icon: IconName; label: string; onClick
 
 function Cover({
   best,
+  difficulty,
+  selectDifficulty,
   nextStage,
   open,
   start,
   leave,
 }: {
   best: number;
+  difficulty: Difficulty;
+  selectDifficulty: (difficulty: Difficulty) => void;
   nextStage: number;
   open: (panel: Panel) => void;
   start: () => void;
@@ -112,6 +134,19 @@ function Cover({
           <ActionButton primary icon="play" onClick={start}>
             {nextStage ? `继续第 ${nextStage + 1} 关` : "开始游戏"}
           </ActionButton>
+          <div className="br-difficulty" role="group" aria-label="选择难度">
+            {(["normal", "hard"] as const).map((mode) => (
+              <button
+                type="button"
+                key={mode}
+                aria-pressed={mode === difficulty}
+                onClick={() => selectDifficulty(mode)}
+              >
+                <i aria-hidden="true" />
+                {DIFFICULTIES[mode]}
+              </button>
+            ))}
+          </div>
           <ActionButton icon="map" onClick={() => open("levels")}>
             关卡选择
           </ActionButton>
@@ -135,7 +170,8 @@ function Cover({
 function Manual() {
   return (
     <div className="br-manual">
-      <p>向右推进，击败关底首领。抵达检查点可恢复生命。</p>
+      <p>向右推进，抵达检查点可恢复生命。击破首领第一条血条后，抽卡决定第二阶段的额外攻击。</p>
+      <p className="br-touch-note">拖动左侧摇杆移动。点按锁定射击可持续连射，再点一次解除。</p>
       {[
         ["A D", "移动", "也可使用左右方向键"],
         ["J", "射击", "按住连射，自动瞄准前方敌人"],
@@ -157,7 +193,7 @@ function Manual() {
       <p>
         拾取 <em>＋</em> 回复生命，<em>S</em> 开启散射，<em>闪电</em> 补充能量。
       </p>
-      <p className="br-touch-note">手机可同时按住方向和射击，横屏操作更方便。</p>
+      <p>困难模式下，敌人射击更快，首领生命更高。</p>
     </div>
   );
 }
@@ -260,11 +296,11 @@ export function BlazeRaid({
   }
 
   function start(stage = 0, score = 0) {
-    launch(createGame(stage, score), score);
+    launch(createGame(stage, score, run?.game.difficulty ?? profile.difficulty), score);
   }
 
   function pause() {
-    if (!playing) return;
+    if (!playing || run?.game.status !== "playing") return;
     controls.reset();
     audio.track(null);
     setScreen("paused");
@@ -294,6 +330,7 @@ export function BlazeRaid({
       gameId: "blaze-raid",
       gameName: "赤焰突击",
       score: game.score,
+      difficulty: DIFFICULTIES[game.difficulty],
       detail: `第 ${game.stage + 1} 关 · ${STAGES[game.stage].name} · ${cleared ? "通关" : "挑战结束"}`,
       completed: cleared,
     });
@@ -364,7 +401,10 @@ export function BlazeRaid({
     audio.unlock();
     audio.cue("navigate");
   });
-  const lostFocus = useEffectEvent(() => pause());
+  const lostFocus = useEffectEvent(() => {
+    if (screen === "drawing") controls.reset();
+    else pause();
+  });
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => handleKey(e);
@@ -398,6 +438,11 @@ export function BlazeRaid({
       {!run && (
         <Cover
           best={profile.best}
+          difficulty={profile.difficulty}
+          selectDifficulty={(difficulty) => {
+            click();
+            save({ difficulty });
+          }}
           nextStage={nextStage}
           open={open}
           start={() => start(nextStage)}
@@ -426,6 +471,10 @@ export function BlazeRaid({
           playing={playing}
           shake={profile.shake}
           onLoad={() => setScreen(document.hidden ? "paused" : "playing")}
+          onDraw={() => {
+            controls.releaseTouches();
+            setScreen("drawing");
+          }}
           onFinish={finish}
           onError={() => setScreen("error")}
         />
@@ -434,6 +483,21 @@ export function BlazeRaid({
         <div role="status" className="br-loading">
           正在进入战场…
         </div>
+      )}
+      {screen === "drawing" && game && (
+        <Modal title={STAGES[game.stage].boss + " · 第二阶段"}>
+          <BossDraft
+            stage={game.stage}
+            cards={game.bossHand}
+            onSelect={(card) => {
+              if (selectBossCard(game, card)) {
+                audio.unlock();
+                audio.cue("boss");
+                setScreen("playing");
+              }
+            }}
+          />
+        </Modal>
       )}
       {panel === "levels" && (
         <Modal title="关卡选择" close={() => open(null)}>
@@ -519,7 +583,8 @@ export function BlazeRaid({
         <Modal title={final ? "全关通关" : won ? "关卡完成" : "挑战失败"}>
           <div className="br-result">
             <p>
-              0{game.stage + 1}　{STAGES[game.stage].name}　·　{won ? "首领已击败" : "机甲防线未突破"}
+              {DIFFICULTIES[game.difficulty]} · 0{game.stage + 1} {STAGES[game.stage].name} ·{" "}
+              {won ? "首领已击败" : "机甲防线未突破"}
             </p>
             <b>{formatScore(game.score)}</b>
             <p>

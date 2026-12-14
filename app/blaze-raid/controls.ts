@@ -30,6 +30,22 @@ export class Controls {
     this.taps.add(action);
   }
 
+  // Movement follows the stick's latest position, even across several moves
+  // between two ticks. Don't buffer opposite directions as button taps.
+  steer(id: number, x: number, y: number) {
+    const radius = Math.max(1, Math.hypot(x, y));
+    x /= radius;
+    y /= radius;
+    if (Math.abs(x) < 0.18) this.release(id);
+    else this.held.set(id, x < 0 ? "left" : "right");
+    return { x, y };
+  }
+
+  setFireLock(locked: boolean) {
+    if (locked) this.held.set("fire-lock", "fire");
+    else this.release("fire-lock");
+  }
+
   release(id: string | number) {
     this.held.delete(id);
   }
@@ -41,6 +57,15 @@ export class Controls {
     for (const action of this.taps) input[action] = true;
     this.taps.clear();
     return input;
+  }
+
+  // The pad disappears during the draw, but physical keys still receive keyup.
+  releaseTouches() {
+    for (const id of this.held.keys()) {
+      if (typeof id === "number") this.release(id);
+    }
+    this.setFireLock(false);
+    this.taps.clear();
   }
 
   reset() {

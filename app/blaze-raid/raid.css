@@ -220,6 +220,59 @@
   gap: clamp(10px, 1.7dvh, 22px);
   width: min(59%, 43dvh);
 }
+.br-difficulty {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #080c21;
+  clip-path: var(--chip);
+  font-size: clamp(15px, min(1.3vw, 2.35dvh), 26px);
+}
+.br-difficulty button {
+  --accent: #65efff;
+  flex: 1;
+  display: flex;
+  gap: 0.75em;
+  justify-content: center;
+  align-items: center;
+  height: clamp(34px, 5dvh, 62px);
+  color: #c2cbe0;
+  letter-spacing: 0.09em;
+  background: #18213a;
+  border: 2px solid #414c69;
+  font-weight: 900;
+}
+.br-difficulty button:last-child {
+  --accent: #ff8865;
+}
+.br-difficulty button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 18%, #0a1430);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.br-difficulty button:is(:hover, :focus-visible) {
+  border-color: var(--milk);
+  color: var(--milk);
+  outline-offset: -3px;
+}
+.br-difficulty i {
+  width: 0.24em;
+  height: 0.5em;
+  margin-right: 0.4em;
+  transform: skewX(-14deg) translateY(0.14em);
+  background: currentColor;
+  box-shadow:
+    0.37em -0.12em currentColor,
+    0.37em 0 currentColor;
+}
+.br-difficulty button:last-child i {
+  margin-right: 0.75em;
+  box-shadow:
+    0.37em -0.18em,
+    0.37em 0,
+    0.74em -0.38em,
+    0.74em 0;
+}
 .br-root .br-button {
   padding: 3px;
   position: relative;
@@ -545,6 +598,135 @@ body:has(.br-dialog[open]) {
   font-weight: 500;
   font-size: clamp(12px, 2dvh, 15px);
 }
+.br-dialog:has(.br-draft) {
+  width: min(770px, 94vw);
+}
+.br-panel:has(.br-draft) h2 {
+  margin-bottom: 0.25em;
+  font-size: min(6.5vw, clamp(23px, 3.7dvh, 32px));
+}
+.br-draft p {
+  font-weight: 500;
+  color: #d7e2ff;
+  font-size: clamp(14px, 2.3dvh, 18px);
+  margin: 0 0 min(3.5dvh, 26px);
+}
+.br-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 20px);
+}
+.br-cards button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px;
+  background: linear-gradient(#242e50, #0c1228);
+  border: 2px solid var(--accent);
+  box-shadow:
+    inset 0 0 0 3px #0a1024,
+    0 5px #080d20;
+  font-size: clamp(16px, 2.6vw, 23px);
+}
+.br-card-art {
+  width: 100%;
+  height: clamp(76px, min(23dvh, 25vw), 192px);
+  isolation: isolate;
+  display: grid;
+  position: relative;
+  place-items: center;
+  background-size: cover;
+  background-position: center;
+  color: var(--accent);
+  border-bottom: 2px solid currentColor;
+}
+.br-card-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(#0e14322e 0 2px, transparent 2px 5px),
+    radial-gradient(#0a112966, #0a1028ed);
+}
+.br-card-art b {
+  position: absolute;
+  top: 5%;
+  left: 6%;
+  font: italic bold 0.72em monospace;
+}
+.br-card-art svg {
+  position: absolute;
+  width: 43%;
+  height: 56%;
+  filter: drop-shadow(0 4px #0d1229) drop-shadow(0 0 14px currentColor);
+}
+.br-cards strong {
+  font-weight: 900;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  padding: min(2.5dvh, 0.8em) 0 0.32em;
+}
+.br-cards button > span:last-child {
+  color: #d9e4ff;
+  font-size: max(13px, 0.7em);
+  font-weight: 500;
+  padding: 0 0.8em min(2.5dvh, 1.3em);
+  text-wrap: balance;
+}
+.br-cards button:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+  background: #26345a;
+  box-shadow: 0 4px var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .br-cards button {
+    transition: transform 120ms ease-out;
+    animation: br-deal 240ms ease-out backwards;
+  }
+  .br-cards button:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .br-cards button:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  @keyframes br-deal {
+    from {
+      opacity: 0;
+      transform: translateY(14px) rotateY(70deg);
+    }
+  }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  .br-cards {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+  .br-cards button {
+    display: grid;
+    grid-template-columns: 27% 1fr;
+    grid-template-rows: 1fr 1fr;
+    text-align: left;
+    column-gap: 4vw;
+    font-size: clamp(17px, 4.9vw, 22px);
+  }
+  .br-card-art {
+    grid-row: span 2;
+    height: min(13dvh, 24vw);
+    border: none;
+  }
+  .br-card-art b {
+    font-size: 11px;
+  }
+  .br-cards strong {
+    align-self: end;
+    padding: 0 0 0.18em;
+  }
+  .br-cards button > span:last-child {
+    align-self: start;
+    padding: 0;
+  }
+}
 @media (max-aspect-ratio: 1/1), (max-width: 580px) and (min-height: 550px) {
   .br-levels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -757,9 +939,16 @@ body:has(.br-dialog[open]) {
     --tool: 34px;
   }
   .br-title {
-    top: 49%;
+    top: 50%;
     width: min(45vw, 78dvh);
-    gap: 3.6dvh;
+    gap: 2.8dvh;
+  }
+  .br-difficulty {
+    font-size: min(3.7dvh, 17px);
+    padding: 2px;
+  }
+  .br-difficulty button {
+    height: 8dvh;
   }
   .br-title .br-actions {
     width: min(74%, 52dvh);
@@ -923,8 +1112,26 @@ body:has(.br-dialog[open]) {
   color: var(--gold);
   font: bold italic 1.15em monospace;
 }
+.br-hard {
+  display: inline-block;
+  background: #9f2639;
+  border: 1px solid #ff8365;
+  color: #fff5c9;
+  font-size: 0.75em;
+  vertical-align: 0.12em;
+  padding: 0 0.28em;
+  margin-right: 0.5em;
+}
+.br-card-name {
+  display: inline-block;
+  margin-top: 0.3em;
+  background: #0c1028dd;
+  font-size: 0.86em;
+  padding: 0.05em 0.52em;
+  border-inline: 0.17em solid currentColor;
+}
 .br-mission i {
-  width: 17cqw;
+  min-width: 17cqw;
   color: var(--gold);
   height: 0.5cqw;
   margin-top: 0.65cqw;
@@ -1012,15 +1219,54 @@ body:has(.br-dialog[open]) {
     font-size: calc(var(--pad) * 0.18);
     letter-spacing: 0.08em;
   }
-  .br-touch .br-left,
-  .br-touch .br-right {
-    border-radius: 18%;
+  .br-touch .br-stick {
+    left: 0;
+    width: min(30vw, calc(var(--pad) * 1.85));
+    background: #0b14306e;
+    backdrop-filter: none;
+    box-shadow: inset 0 0 0 4px #0c13324f;
   }
-  .br-touch .br-right {
-    left: calc(var(--pad) * 1.13);
+  .br-stick::before,
+  .br-stick::after {
+    content: "";
+    position: absolute;
+    width: 10%;
+    height: 18%;
+    left: 8%;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+    background: #e7efffda;
   }
-  .br-right svg {
+  .br-stick::after {
+    left: auto;
+    right: 8%;
     transform: rotate(180deg);
+  }
+  .br-stick span {
+    width: 50%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid #d3e6ffcc;
+    background: linear-gradient(#869ec4ce, #425881bc 52%, #2f4065be 53%, #47567ac9);
+    box-shadow:
+      inset 0 -4px #10153075,
+      0 3px 6px #070a1e80;
+    transform: translate(var(--stick-x, 0), var(--stick-y, 0));
+    z-index: 1;
+  }
+  .br-stick[data-active] span {
+    border-color: #fff0ac;
+    background: linear-gradient(#ffdc6a, #f39e1c);
+  }
+  .br-touch .br-fire-lock {
+    right: calc(var(--pad) * 2.56);
+  }
+  .br-touch .br-fire-lock small {
+    letter-spacing: 0;
+  }
+  .br-touch .br-fire-lock[aria-pressed="true"] {
+    background: #113e48ed;
+    border-color: #7cffe0;
+    color: #7cffe0;
   }
   .br-touch .br-jump {
     right: calc(var(--pad) * 1.4);
@@ -1052,6 +1298,16 @@ body:has(.br-dialog[open]) {
     color: #13203a;
   }
 }
+/* On 16:9 phones the hero starts directly above the stick. Leave room
+   below the playfield for the player's thumb. */
+@media (pointer: coarse) and (min-aspect-ratio: 3/2) and (max-aspect-ratio: 2/1) {
+  .br-active {
+    padding-bottom: 10dvh;
+  }
+  .br-frame {
+    max-width: 160dvh;
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   .br-active {
     --edge: 14px;
@@ -1062,10 +1318,10 @@ body:has(.br-dialog[open]) {
     align-self: start;
   }
   .br-touch {
-    --pad: clamp(54px, min(15vw, 13dvh), 98px);
+    --pad: min(16vw, clamp(54px, min(15vw, 13dvh), 98px));
     bottom: max(7dvh, env(safe-area-inset-bottom));
-    left: 4vw;
-    right: 4vw;
+    left: max(4vw, env(safe-area-inset-left));
+    right: max(4vw, env(safe-area-inset-right));
   }
   .br-points {
     margin-right: 0;
@@ -1129,11 +1385,12 @@ body:has(.br-dialog[open]) {
     top: max(var(--top), env(safe-area-inset-top));
     text-align: left;
     transform: none;
-    font-size: min(4.2vw, 2.4dvh);
+    font-size: min(4.2vw, 2.35dvh);
+    line-height: 1.15;
   }
   .br-mission i {
     width: min(40vw, 220px);
-    margin-top: 0.5em;
+    margin-top: 0.35em;
   }
   .br-mission .br-red {
     height: 100%;
@@ -1177,6 +1434,11 @@ body:has(.br-dialog[open]) {
   .br-portrait-note svg {
     font-size: 1.5em;
     color: var(--gold);
+  }
+}
+@media (max-aspect-ratio: 4/5) and (max-width: 430px) {
+  .br-boss-label {
+    display: none;
   }
 }
 @media (min-aspect-ratio: 5/9) {

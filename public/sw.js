@@ -1,4 +1,4 @@
-const CACHE_NAME = "paper-arcade-v13";
+const CACHE_NAME = "paper-arcade-v14";
 const ASSET_REFERENCE_PATTERN =
   /(?:\/assets\/|assets\/|\.\.?\/)[A-Za-z0-9_./-]+\.(?:css|js|woff2?)/g;
 const APP_SHELL = [

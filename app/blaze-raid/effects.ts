@@ -1,5 +1,6 @@
 import { FLOOR, WIDTH, HEIGHT, type Game, type GameEvent, type Point } from "./simulation";
 import { STAGE_ART } from "./assets";
+import { BOSS_CARDS } from "./boss-cards";
 
 type Particle = Point & { vx: number; vy: number; ticks: number; color: string; size: number };
 type Effect = GameEvent & { age: number };
@@ -113,6 +114,18 @@ export class Effects {
       ctx.fillText(text, x, y);
     }
     for (const e of game.enemies) {
+      if (e.kind === "boss" && game.bossCard) {
+        const color = BOSS_CARDS[game.bossCard].color;
+        for (let i = 0; i < 16; i++) {
+          const progress = ((tick + i * 17) % 52) / 52;
+          const side = i % 2 ? 1 : -1;
+          const x = e.x + side * e.width * (0.46 + 0.07 * Math.sin(i + progress * 6));
+          const y = e.y - progress * e.height;
+          box(x - 2, y - 2, 8, 15, color + "55");
+          box(x, y, 4, 7, color);
+        }
+        continue;
+      }
       if (e.x < camera || e.x > camera + WIDTH || e.kind === "boss") continue;
       const top = e.y - e.height - 12;
       if (e.fireCooldown < 19) {
