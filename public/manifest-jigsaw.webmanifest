@@ -1,0 +1,16 @@
+{
+  "name": "拼图乐园",
+  "short_name": "拼图乐园",
+  "description": "挑一幅喜欢的画，轻松拼好它。",
+  "start_url": "/jigsaw",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#fff9ea",
+  "theme_color": "#fff9ea",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

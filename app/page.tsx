@@ -231,6 +231,26 @@ const games = [
       </div>
     ),
   },
+  {
+    href: "/jigsaw",
+    number: "11",
+    title: "拼图乐园",
+    description: "挑选动物、房子、交通工具或美食，拼好一幅喜欢的图。",
+    action: "开始拼图",
+    className: "jigsaw-card",
+    preview: (
+      <div className="mini-jigsaw" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/jigsaw/animals-01.webp" alt="" width={320} height={240} />
+        <svg viewBox="0 0 320 240" focusable="false">
+          <path d="M106.7 0V39c0-9 6-14 14-13 9 1 15 8 15 17s-6 14-14 17c8 3 14 8 14 17s-6 16-15 17c-8 1-14-4-14-13v39V159c0-9 6-14 14-13 9 1 15 8 15 17s-6 14-14 17c8 3 14 8 14 17s-6 16-15 17c-8 1-14-4-14-13v39" />
+          <path d="M213.3 0V39c0-9-6-14-14-13-9 1-15 8-15 17s6 14 14 17c-8 3-14 8-14 17s6 16 15 17c8 1 14-4 14-13v39V159c0-9-6-14-14-13-9 1-15 8-15 17s6 14 14 17c-8 3-14 8-14 17s6 16 15 17c8 1 14-4 14-13v39" />
+          <path d="M0 120h42c-9 0-14 6-13 14 1 9 8 15 17 15s14-6 17-14c3 8 8 14 17 14s16-6 17-15c1-8-4-14-13-14h53c-9 0-14-6-13-14 1-9 8-15 17-15s14 6 17 14c3-8 8-14 17-14s16 6 17 15c1 8-4 14-13 14h53c-9 0-14 6-13 14 1 9 8 15 17 15s14-6 17-14c3 8 8 14 17 14s16-6 17-15c1-8-4-14-13-14h42" />
+        </svg>
+        <span>✦</span>
+      </div>
+    ),
+  },
 ];
 
 export default function GamesHome() {
@@ -294,7 +314,7 @@ export default function GamesHome() {
         <div className="hub-actions">
           <Link href="/history">历史成绩</Link>
           <PwaMenuActions />
-          <span className="hub-count">十款小游戏 · 随时开局</span>
+          <span className="hub-count">十一款小游戏 · 随时开局</span>
         </div>
       </header>
 
@@ -308,7 +328,7 @@ export default function GamesHome() {
           </h1>
         </div>
         <p>
-          十款轻量小游戏，不用注册进度也会留在当前设备。支持离线游玩，
+          十一款轻量小游戏，不用注册进度也会留在当前设备。支持离线游玩，
           也可以分别安装到手机主屏幕。
         </p>
       </section>

@@ -1,0 +1,258 @@
+.root {
+  --ink: #694732;
+  --paper: #fff5e4;
+  --line: #d8b995;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 28%);
+  gap: clamp(12px, 2vw, 26px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+  color: var(--ink);
+  touch-action: none;
+}
+
+.boardShell {
+  container-type: size;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  padding: clamp(8px, 1.2cqw, 16px);
+  border: 3px solid #fffdfa;
+  border-radius: clamp(18px, 2.4cqw, 30px);
+  background:
+    radial-gradient(ellipse at 20% 18%, rgba(255,255,255,.65), transparent 40%),
+    linear-gradient(145deg, #f7dec1, #efd1af);
+  box-shadow: 0 8px 0 #dcb893, 0 15px 28px rgba(102, 62, 28, .14), inset 0 0 0 1px #e7c9a6;
+}
+
+.baseImage,
+.boardGrid,
+.completeImage {
+  position: absolute;
+  width: min(100cqw, 133.333cqh);
+  height: auto;
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.baseImage {
+  filter: saturate(.86);
+  box-shadow: 0 2px 9px rgba(83, 52, 30, .18);
+  pointer-events: none;
+}
+
+.boardGrid {
+  display: grid;
+  overflow: visible;
+  min-height: 0;
+}
+
+.slot {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  overflow: visible;
+  touch-action: none;
+}
+
+.slot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.slot > svg path {
+  fill: rgba(255, 251, 239, .24);
+  stroke: rgba(255,255,255,.94);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgba(86, 57, 34, .25));
+}
+
+.target > svg path {
+  fill: rgba(120, 213, 206, .35);
+  stroke: #2caea9;
+  stroke-width: 2.4;
+}
+
+.filled {
+  z-index: 2;
+  cursor: default;
+}
+
+.filled > svg { overflow: visible; }
+.filled > svg image { filter: drop-shadow(0 2px 3px rgba(75, 48, 27, .28)); }
+
+.pieceSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.loosePiece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 80%;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.piecePlaceholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.pieceOutline {
+  fill: none;
+  stroke: #fffefa;
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.pieceEdge {
+  fill: none;
+  stroke: rgba(255, 255, 255, .9);
+  stroke-width: 1.15;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.tray {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: clamp(12px, 1.7cqw, 22px);
+  border: 2px solid #fffdf7;
+  border-radius: clamp(18px, 2.4cqw, 30px);
+  background:
+    radial-gradient(circle at 11px 11px, rgba(214, 178, 137, .13) 1px, transparent 1.7px) 0 0 / 20px 20px,
+    var(--paper);
+  box-shadow: inset 0 1px 5px rgba(107, 72, 43, .08), 0 7px 0 #dfc29e, 0 14px 24px rgba(102, 62, 28, .1);
+}
+
+.completedTray { display: grid; place-items: center; }
+
+.pieceGrid {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: stretch;
+  justify-items: center;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(7px, .95cqw, 15px);
+  overflow: visible;
+}
+
+.grid12 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid16 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid20 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.pieceButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 140ms ease, filter 140ms ease;
+  filter: drop-shadow(0 2px 2px rgba(94, 64, 37, .2));
+}
+
+.pieceButton:hover,
+.pieceButton:focus-visible { z-index: 2; transform: translateY(-2px) scale(1.06); }
+.pieceButton:active { cursor: grabbing; }
+.pieceButton:disabled { cursor: default; }
+.pieceButton.selected { z-index: 3; transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 4px #27b4af); }
+.pieceButton.selected .pieceOutline { stroke: #3bc4bd; stroke-width: 5; }
+
+.selectedNote {
+  flex: 0 0 auto;
+  margin-top: 7px;
+  color: #2b8986;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.floating {
+  position: fixed;
+  z-index: 20;
+  width: clamp(70px, 10vw, 150px);
+  aspect-ratio: 4 / 3;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 8px 6px rgba(70, 45, 28, .28));
+}
+
+.loading {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  padding: 8px 13px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgba(255, 251, 241, .9);
+  color: #89664c;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.preload { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+@media (orientation: portrait) and (max-width: 700px), (max-width: 540px) {
+  .root { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.05fr) minmax(0, .95fr); gap: 10px; }
+  .boardShell { padding: 8px; border-width: 2px; }
+  .tray { padding: 7px 9px 9px; border-radius: 17px; }
+  .pieceGrid { gap: 3px 5px; }
+  .grid12, .grid16 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid20 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .selectedNote { margin-top: 2px; font-size: 10px; line-height: 1.05; }
+  .floating { width: clamp(74px, 19vw, 120px); }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .root { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 8px; }
+  .boardShell, .tray { border-radius: 15px; }
+  .tray { padding: 7px 9px; }
+  .pieceGrid { gap: 3px 7px; }
+  .grid20 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .selectedNote { font-size: 10px; margin-top: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pieceButton { transition: none; }
+}

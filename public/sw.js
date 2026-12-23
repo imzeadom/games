@@ -1,4 +1,4 @@
-const CACHE_NAME = "paper-arcade-v15";
+const CACHE_NAME = "paper-arcade-v16";
 const ASSET_REFERENCE_PATTERN =
   /(?:\/assets\/|assets\/|\.\.?\/)[A-Za-z0-9_./-]+\.(?:css|js|woff2?)/g;
 const APP_SHELL = [
@@ -16,11 +16,16 @@ const APP_SHELL = [
   "/block-puzzle",
   "/blaze-raid",
   "/coloring",
+  "/jigsaw",
+  "/jigsaw/meadow.webp",
   "/coloring/logo.webp",
   "/coloring/tools.webp",
   "/coloring/doodles.svg",
   ...["animals", "plants", "monsters", "aliens", "houses", "vehicles"].flatMap((theme) =>
     Array.from({ length: 8 }, (_, index) => `/coloring/pages/${theme}-${index + 1}.svg`),
+  ),
+  ...["animals", "houses", "vehicles", "food"].flatMap((theme) =>
+    Array.from({ length: 12 }, (_, index) => `/jigsaw/${theme}-${String(index + 1).padStart(2, "0")}.webp`),
   ),
   "/tools/dice",
   "/tools/counter",
@@ -34,6 +39,7 @@ const APP_SHELL = [
   "/manifest-block-puzzle.webmanifest",
   "/manifest-blaze-raid.webmanifest",
   "/manifest-coloring.webmanifest",
+  "/manifest-jigsaw.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
   "/icon-1024-192.png",

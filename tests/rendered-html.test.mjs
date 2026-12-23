@@ -32,7 +32,7 @@ async function render(pathname = "/") {
 
 test("server-renders the game hub and route-specific PWA metadata", async () => {
   const routes = [
-    ["/", "纸上游戏厅｜十款轻松小游戏与实用工具", "manifest.webmanifest"],
+    ["/", "纸上游戏厅｜十一款轻松小游戏与实用工具", "manifest.webmanifest"],
     ["/sudoku", "纸上数独｜纸上游戏厅", "manifest-sudoku.webmanifest"],
     ["/1024", "合成 1024｜纸上游戏厅", "manifest-1024.webmanifest"],
     ["/sky-hop", "云雀跃｜纸上游戏厅", "manifest-sky-hop.webmanifest"],
@@ -62,6 +62,7 @@ test("server-renders the game hub and route-specific PWA metadata", async () => 
       "manifest-blaze-raid.webmanifest",
     ],
     ["/coloring", "涂色乐园｜纸上游戏厅", "manifest-coloring.webmanifest"],
+    ["/jigsaw", "拼图乐园｜纸上游戏厅", "manifest-jigsaw.webmanifest"],
     ["/privacy", "隐私说明｜纸上游戏厅", "manifest.webmanifest"],
   ];
 
@@ -86,7 +87,10 @@ test("server-renders the game hub and route-specific PWA metadata", async () => 
       assert.match(html, /小兔收集水滴/);
       const coloringCard = html.match(/<a\b[^>]*\bhref="\/coloring"[^>]*>/)?.[0];
       assert.match(coloringCard ?? "", /class="game-card coloring-card"/);
-      assert.equal((html.match(/class="game-card(?: [^"]*)?"/g) ?? []).length, 10);
+      assert.equal((html.match(/class="game-card(?: [^"]*)?"/g) ?? []).length, 11);
+      const jigsawCard = html.match(/<a\b[^>]*\bhref="\/jigsaw"[^>]*>/)?.[0];
+      assert.match(jigsawCard ?? "", /class="game-card jigsaw-card"/);
+      assert.match(html, /拼图乐园/);
     } else if (pathname === "/blaze-raid") {
       assert.match(html, /<section\b[^>]*\bclass="br-root\b/);
       assert.match(html, /<nav class="br-actions" aria-label="主菜单">/);
@@ -160,6 +164,23 @@ test("coloring book ships six themes with eight cached pages each", async () => 
       access(new URL(`../public/${path}`, import.meta.url)),
     ),
   );
+});
+
+test("jigsaw book ships four themes with twelve cached illustrations each", async () => {
+  const themes = ["animals", "houses", "vehicles", "food"];
+  const paths = themes.flatMap((theme) =>
+    Array.from({ length: 12 }, (_, index) => `jigsaw/${theme}-${String(index + 1).padStart(2, "0")}.webp`),
+  );
+  assert.equal(paths.length, 48);
+  assert.equal(new Set(paths).size, 48);
+  const serviceWorker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
+  assert.match(serviceWorker, /"\/jigsaw"/);
+  assert.match(serviceWorker, /"\/jigsaw\/meadow\.webp"/);
+  assert.match(serviceWorker, /manifest-jigsaw\.webmanifest/);
+  assert.match(serviceWorker, /jigsaw\/\$\{theme\}-\$\{String\(index \+ 1\)\.padStart\(2, "0"\)\}\.webp/);
+  const manifest = JSON.parse(await readFile(new URL("../public/manifest-jigsaw.webmanifest", import.meta.url), "utf8"));
+  assert.equal(manifest.start_url, "/jigsaw");
+  await Promise.all([...paths, "jigsaw/meadow.webp"].map((path) => access(new URL(`../public/${path}`, import.meta.url))));
 });
 
 test("ships animated games, original art, privacy, and discovery assets", async () => {
@@ -297,7 +318,7 @@ test("ships animated games, original art, privacy, and discovery assets", async 
   assert.match(site, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.match(llms, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.doesNotMatch(llms, /paper-sudoku-games/);
-  assert.match(serviceWorker, /const CACHE_NAME = "paper-arcade-v15"/);
+  assert.match(serviceWorker, /const CACHE_NAME = "paper-arcade-v16"/);
   assert.match(serviceWorker, /twilight-canopy/);
   assert.match(serviceWorker, /crossword/);
   assert.match(serviceWorker, /hanzi-listen/);
