@@ -15,6 +15,7 @@ Canonical URL: https://games.imzeadom.chatgpt.site/
 - [听音找汉字](https://games.imzeadom.chatgpt.site/hanzi-listen): 听普通话读音，在 500 个常用汉字中找出正确答案，也支持家长自定义字库。
 - [方块星阵](https://games.imzeadom.chatgpt.site/block-puzzle): 拖放三组拼块，填满横行或竖列触发消除，包含连消、清空奖励与救援重抽。
 - [赤焰突击](https://games.imzeadom.chatgpt.site/blaze-raid): 横版像素射击游戏，支持键盘和触屏操作，包含二段跳、冲刺和八场机甲首领战。
+- [涂色乐园](https://games.imzeadom.chatgpt.site/coloring): 儿童涂色游戏，包含动物、植物、怪兽、外星人、房子和交通工具六个主题，每个主题八张线稿，可使用多种画笔和颜色。
 
 ## Tools
 
@@ -29,6 +30,6 @@ Canonical URL: https://games.imzeadom.chatgpt.site/
 
 - 所有游戏均为 Progressive Web App，可添加到主屏幕并离线游玩。
 - 不含广告、分析追踪或营销 Cookie；计数器只使用必要的匿名技术 Cookie。
-- 游戏进度仅保存在用户当前浏览器的 localStorage 中。
+- 游戏进度和涂色作品仅保存在用户当前浏览器的 localStorage 或 IndexedDB 中。
 - 云雀角色、天空背景与站点社交分享图为本站原创生成素材。
 - [隐私说明](https://games.imzeadom.chatgpt.site/privacy)

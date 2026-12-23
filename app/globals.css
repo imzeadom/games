@@ -4150,6 +4150,76 @@ footer {
 .mini-block-color-5 { background: linear-gradient(145deg, #78afff, #496fe3) !important; --mini-edge: #293f9b; }
 .mini-block-color-6 { background: linear-gradient(145deg, #bf8bff, #794adb) !important; --mini-edge: #492693; }
 
+.coloring-card .card-preview {
+  overflow: hidden;
+  background-color: #fff7e5;
+  background-image:
+    linear-gradient(rgb(100 118 158 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(100 118 158 / 7%) 1px, transparent 1px),
+    radial-gradient(circle at 50% 40%, #fffdf5, transparent 58%);
+  background-size: 22px 22px, 22px 22px, auto;
+}
+
+.mini-coloring {
+  position: relative;
+  display: grid;
+  width: 230px;
+  height: 225px;
+  place-items: center;
+}
+
+.mini-coloring-paper {
+  display: grid;
+  width: 164px;
+  height: 174px;
+  place-items: center;
+  border: 1px solid #e2d7c0;
+  border-radius: 5px;
+  background: #fffefa;
+  box-shadow: 4px 6px 0 rgb(49 42 70 / 9%), 0 15px 28px rgb(49 42 70 / 13%);
+  transform: rotate(-5deg);
+}
+
+.mini-coloring-paper img {
+  width: 145px;
+  height: 145px;
+  object-fit: contain;
+}
+
+.mini-coloring-tools {
+  position: absolute;
+  right: 6px;
+  bottom: 23px;
+  display: flex;
+  gap: 5px;
+  transform: rotate(13deg);
+}
+
+.mini-coloring-tools i {
+  display: block;
+  width: 8px;
+  height: 57px;
+  border: 1px solid rgb(39 37 56 / 28%);
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(to bottom, #e9c78b 0 13%, var(--pencil-color) 13% 87%, #c49b65 87%);
+  box-shadow: 1px 2px 2px rgb(39 37 56 / 15%);
+}
+
+.mini-coloring-tools i:nth-child(1) { --pencil-color: #e87970; }
+.mini-coloring-tools i:nth-child(2) { --pencil-color: #f1c45c; }
+.mini-coloring-tools i:nth-child(3) { --pencil-color: #74b895; }
+.mini-coloring-tools i:nth-child(4) { --pencil-color: #7198cf; }
+.mini-coloring-tools i:nth-child(5) { --pencil-color: #ae83c3; }
+
+.mini-coloring-spark {
+  position: absolute;
+  top: 14px;
+  right: 27px;
+  color: #e4a742;
+  font-size: 25px;
+  text-shadow: 0 1px #fff;
+}
+
 .hub-tools {
   margin-top: 70px;
   border-top: 1px solid rgb(23 35 31 / 14%);

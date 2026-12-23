@@ -39,6 +39,10 @@ const MANIFESTS = {
     href: "/manifest-blaze-raid.webmanifest",
     label: "安装赤焰突击",
   },
+  "/coloring": {
+    href: "/manifest-coloring.webmanifest",
+    label: "安装涂色乐园",
+  },
 };
 
 type RefreshState = "idle" | "checking" | "updating" | "retry";

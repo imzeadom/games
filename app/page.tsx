@@ -211,6 +211,26 @@ const games = [
       <img src="/blaze-raid/cover.webp" alt="" loading="lazy" />
     ),
   },
+  {
+    href: "/coloring",
+    number: "10",
+    title: "涂色乐园",
+    description: "挑一张喜欢的图，用彩笔、蜡笔和星星画笔涂出新颜色。",
+    action: "开始涂色",
+    className: "coloring-card",
+    preview: (
+      <div className="mini-coloring" aria-hidden="true">
+        <div className="mini-coloring-paper">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/coloring/pages/animals-1.svg" alt="" width={180} height={180} />
+        </div>
+        <div className="mini-coloring-tools">
+          <i /><i /><i /><i /><i />
+        </div>
+        <span className="mini-coloring-spark">✦</span>
+      </div>
+    ),
+  },
 ];
 
 export default function GamesHome() {
@@ -274,7 +294,7 @@ export default function GamesHome() {
         <div className="hub-actions">
           <Link href="/history">历史成绩</Link>
           <PwaMenuActions />
-          <span className="hub-count">九款小游戏 · 随时开局</span>
+          <span className="hub-count">十款小游戏 · 随时开局</span>
         </div>
       </header>
 
@@ -288,7 +308,7 @@ export default function GamesHome() {
           </h1>
         </div>
         <p>
-          九款轻量小游戏，不用注册进度也会留在当前设备。支持离线游玩，
+          十款轻量小游戏，不用注册进度也会留在当前设备。支持离线游玩，
           也可以分别安装到手机主屏幕。
         </p>
       </section>

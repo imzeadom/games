@@ -32,7 +32,7 @@ async function render(pathname = "/") {
 
 test("server-renders the game hub and route-specific PWA metadata", async () => {
   const routes = [
-    ["/", "纸上游戏厅｜九款小游戏与实用工具", "manifest.webmanifest"],
+    ["/", "纸上游戏厅｜十款轻松小游戏与实用工具", "manifest.webmanifest"],
     ["/sudoku", "纸上数独｜纸上游戏厅", "manifest-sudoku.webmanifest"],
     ["/1024", "合成 1024｜纸上游戏厅", "manifest-1024.webmanifest"],
     ["/sky-hop", "云雀跃｜纸上游戏厅", "manifest-sky-hop.webmanifest"],
@@ -61,6 +61,7 @@ test("server-renders the game hub and route-specific PWA metadata", async () => 
       "赤焰突击｜纸上游戏厅",
       "manifest-blaze-raid.webmanifest",
     ],
+    ["/coloring", "涂色乐园｜纸上游戏厅", "manifest-coloring.webmanifest"],
     ["/privacy", "隐私说明｜纸上游戏厅", "manifest.webmanifest"],
   ];
 
@@ -83,6 +84,9 @@ test("server-renders the game hub and route-specific PWA metadata", async () => 
       assert.match(raidCard ?? "", /class="game-card blaze-raid-card"/);
       assert.match(html, /赤焰突击/);
       assert.match(html, /小兔收集水滴/);
+      const coloringCard = html.match(/<a\b[^>]*\bhref="\/coloring"[^>]*>/)?.[0];
+      assert.match(coloringCard ?? "", /class="game-card coloring-card"/);
+      assert.equal((html.match(/class="game-card(?: [^"]*)?"/g) ?? []).length, 10);
     } else if (pathname === "/blaze-raid") {
       assert.match(html, /<section\b[^>]*\bclass="br-root\b/);
       assert.match(html, /<nav class="br-actions" aria-label="主菜单">/);
@@ -128,6 +132,34 @@ test("preloads the Blaze Raid standalone entry, textures and fonts for offline p
     assert.ok(art.includes(path), `Missing stage artwork at ${path}`);
   }
   assert.deepEqual(cached.sort(), art.sort());
+});
+
+test("coloring book ships six themes with eight cached pages each", async () => {
+  const themes = ["animals", "plants", "monsters", "aliens", "houses", "vehicles"];
+  const paths = themes.flatMap((theme) =>
+    Array.from({ length: 8 }, (_, index) => `coloring/pages/${theme}-${index + 1}.svg`),
+  );
+  assert.equal(paths.length, 48);
+  assert.equal(new Set(paths).size, 48);
+
+  const serviceWorker = await readFile(
+    new URL("../public/sw.js", import.meta.url),
+    "utf8",
+  );
+  for (const theme of themes) assert.ok(serviceWorker.includes(`"${theme}"`));
+  assert.match(serviceWorker, /\/coloring\/pages\/\$\{theme\}-\$\{index \+ 1\}\.svg/);
+  const separateAssets = [
+    "coloring/logo.webp",
+    "coloring/tools.webp",
+    "coloring/doodles.svg",
+  ];
+  for (const path of separateAssets) assert.ok(serviceWorker.includes(`/${path}`));
+
+  await Promise.all(
+    [...paths, ...separateAssets].map((path) =>
+      access(new URL(`../public/${path}`, import.meta.url)),
+    ),
+  );
 });
 
 test("ships animated games, original art, privacy, and discovery assets", async () => {
@@ -255,14 +287,24 @@ test("ships animated games, original art, privacy, and discovery assets", async 
   assert.match(site, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.match(llms, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.doesNotMatch(llms, /paper-sudoku-games/);
-  assert.match(serviceWorker, /const CACHE_NAME = "paper-arcade-v14"/);
   for (const image of ["/maze/rabbit.webp", "/maze/carrot.webp", "/hanzi-listen-card.png"]) {
     assert.ok(serviceWorker.includes(JSON.stringify(image)), `Missing offline artwork at ${image}`);
   }
+  assert.match(privacyActions, /paper-arcade-coloring/);
+  assert.match(privacyActions, /deleteDatabase\("paper-arcade-coloring"\)/);
+  assert.match(privacyActions, /clearDrawingMemory\(\)/);
+  assert.match(privacyActions, /onblocked = \(\) => resolve\(false\)/);
+  assert.match(site, /https:\/\/games\.imzeadom\.chatgpt\.site/);
+  assert.match(llms, /https:\/\/games\.imzeadom\.chatgpt\.site/);
+  assert.doesNotMatch(llms, /paper-sudoku-games/);
+  assert.match(serviceWorker, /const CACHE_NAME = "paper-arcade-v15"/);
   assert.match(serviceWorker, /twilight-canopy/);
   assert.match(serviceWorker, /crossword/);
   assert.match(serviceWorker, /hanzi-listen/);
   assert.match(serviceWorker, /block-puzzle/);
+  assert.match(serviceWorker, /coloring/);
+  assert.match(serviceWorker, /manifest-coloring\.webmanifest/);
+  assert.match(serviceWorker, /vehicles/);
   assert.match(serviceWorker, /SKIP_WAITING/);
   assert.match(serviceWorker, /ASSET_REFERENCE_PATTERN/);
   assert.match(serviceWorker, /precacheApp/);
@@ -365,6 +407,7 @@ test("ships animated games, original art, privacy, and discovery assets", async 
     access(new URL("../public/favicon.ico", import.meta.url)),
     access(new URL("../public/llms.txt", import.meta.url)),
     access(new URL("../public/manifest-block-puzzle.webmanifest", import.meta.url)),
+    access(new URL("../public/manifest-coloring.webmanifest", import.meta.url)),
     access(new URL("../app/sitemap.ts", import.meta.url)),
     access(new URL("../app/robots.ts", import.meta.url)),
   ]);

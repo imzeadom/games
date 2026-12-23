@@ -36,9 +36,9 @@ export default function PrivacyPage() {
             <span>01</span>
             <h2>保存在设备上的内容</h2>
             <p>
-              数独局面、1024 与方块星阵分数、赤焰突击的解锁进度与最高分、
+              数独局面、1024 与方块星阵分数、赤焰突击的解锁进度与最高分、涂色乐园的本地画作存档、
               汉字成绩和自定义汉字字库使用浏览器
-              localStorage 保存。PWA 服务工作线程会缓存页面、图标和原创游戏素材，以便离线游玩。
+              localStorage 或浏览器 IndexedDB 保存。PWA 服务工作线程会缓存页面、图标和原创游戏素材，以便离线游玩。
             </p>
           </section>
           <section>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" fill="none">
+  <!-- A few loose, softly colored marker doodles stay around the desk edges. -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- coral heart and wandering line, upper left -->
+    <path d="M82 82c-16-19-44-8-39 14 3 14 24 31 40 40 16-13 34-32 35-46 1-20-24-28-36-8Z" stroke="#e98b82" stroke-width="7" opacity=".72"/>
+    <path d="M35 174c22-23 33-15 43-27 11-13-6-19-18-13-13 7-12 22-1 27 14 7 34-2 46 8 10 9 6 23-7 29-12 6-26 2-34 12" stroke="#e98b82" stroke-width="5" opacity=".55"/>
+    <path d="m141 105 9-5m-17-15 4-8m27 35 8 4" stroke="#e6b653" stroke-width="5" opacity=".62"/>
+
+    <!-- blue crayon loop, lower left -->
+    <path d="M60 776c-27-18-48 5-30 28 11 14 31 6 40-6 13-17-5-33-20-25-17 9-16 38 1 54 21 19 55 10 60-12 4-18-16-25-27-15-12 11-3 30 12 36 17 7 37-4 44-21" stroke="#779bd3" stroke-width="8" opacity=".58"/>
+    <path d="M43 868c12-8 22-6 31 3m38-36 8-8" stroke="#779bd3" stroke-width="5" opacity=".5"/>
+    <path d="m156 795 7-5m-6 24 8 4" stroke="#e9a867" stroke-width="5" opacity=".58"/>
+
+    <!-- golden hand-drawn star, upper right -->
+    <path d="m1350 52 13 31 34-5-24 25 13 31-30-17-25 21 7-34-27-19 34-2 5-31Z" stroke="#dfb84e" stroke-width="7" opacity=".7"/>
+    <path d="M1403 154c-8 8-13 17-12 25m-41-1 7 5m-48-95-8-5" stroke="#dfb84e" stroke-width="5" opacity=".56"/>
+    <path d="m1301 155 8-9m5 19 9-1m-28-26 4-8" stroke="#e58e9c" stroke-width="6" opacity=".57"/>
+
+    <!-- pale mint curls and a lavender flower, lower right -->
+    <path d="M1375 430c-19-18-44 1-28 18 12 13 36 0 30-15-6-14-27-12-35 2-11 20 7 39 27 32 14-5 18-23 7-31-12-9-34-4-39 13-5 18 11 32 28 29 14-3 23-16 18-28" transform="translate(22 0)" stroke="#7cbda7" stroke-width="7" opacity=".58"/>
+    <path d="M1295 822c0-10 8-17 18-17-3-10 5-20 15-18 3-10 17-13 23-4 10-5 20 3 19 13 11 4 12 19 2 24 0 11-12 17-21 11-8 9-22 7-26-4-12 4-25-3-24-15-5 3-8 6-6 10Z" stroke="#a98bc4" stroke-width="5" opacity=".54"/>
+    <circle cx="1348" cy="811" r="5" fill="#e8c46b" opacity=".68" stroke="none"/>
+    <path d="m1247 870 10-5m-1-18 6-6m139 48 8-5" stroke="#e89196" stroke-width="5" opacity=".55"/>
+
+    <!-- sparse little pencil flicks near the outer margins -->
+    <path d="m82 444 11-7m-3 21 10 4m1261 198 11-9m-2 20 10 2M139 621l7 5m1123-451 8 5" stroke="#d9a95b" stroke-width="5" opacity=".44"/>
+    <path d="m1294 369 8-5m-3 17 9 2M81 677l8-6m-4 18 9 2" stroke="#89b5b0" stroke-width="5" opacity=".45"/>
+  </g>
+</svg>

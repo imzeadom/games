@@ -1,4 +1,4 @@
-const CACHE_NAME = "paper-arcade-v14";
+const CACHE_NAME = "paper-arcade-v15";
 const ASSET_REFERENCE_PATTERN =
   /(?:\/assets\/|assets\/|\.\.?\/)[A-Za-z0-9_./-]+\.(?:css|js|woff2?)/g;
 const APP_SHELL = [
@@ -15,6 +15,13 @@ const APP_SHELL = [
   "/hanzi-listen-card.png",
   "/block-puzzle",
   "/blaze-raid",
+  "/coloring",
+  "/coloring/logo.webp",
+  "/coloring/tools.webp",
+  "/coloring/doodles.svg",
+  ...["animals", "plants", "monsters", "aliens", "houses", "vehicles"].flatMap((theme) =>
+    Array.from({ length: 8 }, (_, index) => `/coloring/pages/${theme}-${index + 1}.svg`),
+  ),
   "/tools/dice",
   "/tools/counter",
   "/history",
@@ -26,6 +33,7 @@ const APP_SHELL = [
   "/manifest-twilight.webmanifest",
   "/manifest-block-puzzle.webmanifest",
   "/manifest-blaze-raid.webmanifest",
+  "/manifest-coloring.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
   "/icon-1024-192.png",

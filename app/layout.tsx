@@ -4,9 +4,9 @@ import { PwaRegister } from "./pwa-register";
 import { SITE_NAME, SITE_URL } from "./site";
 
 export const metadata: Metadata = (() => {
-  const title = "纸上游戏厅｜九款小游戏与实用工具";
+  const title = "纸上游戏厅｜十款轻松小游戏与实用工具";
   const description =
-    "赤焰突击、方块星阵、数独、迷宫、听音找汉字、Crossword 单词寻踪等小游戏，支持历史成绩、离线游玩和安装到手机主屏幕。";
+    "赤焰突击、涂色乐园、方块星阵、数独、迷宫、听音找汉字、Crossword 单词寻踪等小游戏，支持历史成绩、离线游玩和安装到手机主屏幕。";
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -24,6 +24,8 @@ export const metadata: Metadata = (() => {
       "拼块游戏",
       "平台跳跃游戏",
       "赤焰突击",
+      "涂色乐园",
+      "儿童涂色游戏",
       "横版射击游戏",
       "迷宫游戏",
       "Crossword",
