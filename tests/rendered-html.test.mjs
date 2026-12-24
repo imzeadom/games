@@ -3,6 +3,7 @@ import { access, readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { CAST, STAGE_ART } from "../app/blaze-raid/assets.ts";
 import { STAGES } from "../app/blaze-raid/simulation.ts";
+import { pictures } from "../app/jigsaw/book.ts";
 
 const projectRoot = new URL("../", import.meta.url);
 
@@ -166,18 +167,20 @@ test("coloring book ships six themes with eight cached pages each", async () => 
   );
 });
 
-test("jigsaw book ships four themes with twelve cached illustrations each", async () => {
+test("jigsaw book ships four themes with sixteen cached illustrations each", async () => {
   const themes = ["animals", "houses", "vehicles", "food"];
-  const paths = themes.flatMap((theme) =>
-    Array.from({ length: 12 }, (_, index) => `jigsaw/${theme}-${String(index + 1).padStart(2, "0")}.webp`),
-  );
-  assert.equal(paths.length, 48);
-  assert.equal(new Set(paths).size, 48);
+  const paths = pictures.map((picture) => picture.src.slice(1));
+  assert.equal(paths.length, 64);
+  assert.equal(new Set(paths).size, 64);
+  for (const theme of themes) {
+    assert.equal(pictures.filter((picture) => picture.theme === theme).length, 16);
+  }
   const serviceWorker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
   assert.match(serviceWorker, /"\/jigsaw"/);
   assert.match(serviceWorker, /"\/jigsaw\/meadow\.webp"/);
   assert.match(serviceWorker, /manifest-jigsaw\.webmanifest/);
   assert.match(serviceWorker, /jigsaw\/\$\{theme\}-\$\{String\(index \+ 1\)\.padStart\(2, "0"\)\}\.webp/);
+  assert.match(serviceWorker, /\.\.\.\["animals", "houses", "vehicles", "food"\]\.flatMap\(\(theme\) =>\s+Array\.from\(\{ length: 16 \}/);
   const manifest = JSON.parse(await readFile(new URL("../public/manifest-jigsaw.webmanifest", import.meta.url), "utf8"));
   assert.equal(manifest.start_url, "/jigsaw");
   await Promise.all([...paths, "jigsaw/meadow.webp"].map((path) => access(new URL(`../public/${path}`, import.meta.url))));
@@ -318,7 +321,7 @@ test("ships animated games, original art, privacy, and discovery assets", async 
   assert.match(site, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.match(llms, /https:\/\/games\.imzeadom\.chatgpt\.site/);
   assert.doesNotMatch(llms, /paper-sudoku-games/);
-  assert.match(serviceWorker, /const CACHE_NAME = "paper-arcade-v16"/);
+  assert.match(serviceWorker, /const CACHE_NAME = "paper-arcade-v17"/);
   assert.match(serviceWorker, /twilight-canopy/);
   assert.match(serviceWorker, /crossword/);
   assert.match(serviceWorker, /hanzi-listen/);

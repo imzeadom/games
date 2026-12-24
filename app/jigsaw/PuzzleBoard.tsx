@@ -129,7 +129,7 @@ export default function PuzzleBoard({ src, title, count, placed, order, onPlace,
       </>}
     </section>
     {isDone && completedPanel ? <aside className={`${styles.tray} ${styles.completedTray}`} aria-label="拼图完成">{completedPanel}</aside> : !isDone && <aside className={styles.tray} aria-label="待拼拼片">
-      <div className={`${styles.pieceGrid} ${count === 12 ? styles.grid12 : count === 16 ? styles.grid16 : styles.grid20}`}>
+      <div className={`${styles.pieceGrid} ${styles[`grid${count}`]}`}>
         {order.map((piece) => placed.includes(piece) ? <span key={piece} className={styles.piecePlaceholder} aria-hidden="true" /> :
           <button key={piece} type="button" data-piece={piece} className={`${styles.pieceButton} ${selected === piece ? styles.selected : ''}`}
           disabled={preview}
@@ -144,9 +144,11 @@ export default function PuzzleBoard({ src, title, count, placed, order, onPlace,
           <PieceArt src={src} id={piece} columns={columns} rows={rows} cellHeight={cellHeight} clipId={`${uid}-piece-${piece}`} interactive />
         </button>)}
       </div>
-      {selected !== null && <div className={styles.selectedNote}>已拿起一片，点一下画板上的空位</div>}
+      <div className={`${styles.selectedNote} ${selected === null ? styles.noteHidden : ''}`} aria-live="polite">
+        {selected !== null ? '已拿起一片，点一下画板上的空位' : null}
+      </div>
     </aside>}
-    {drag && <div className={styles.floating} style={{ left: drag.x, top: drag.y }} aria-hidden="true">
+    {drag && <div className={styles.floating} style={{ left: drag.x, top: drag.y, aspectRatio: `100 / ${cellHeight}` }} aria-hidden="true">
       <PieceArt src={src} id={drag.piece} columns={columns} rows={rows} cellHeight={cellHeight} clipId={`${uid}-drag`} interactive />
     </div>}
     <img className={styles.preload} src={src} alt="" onLoad={() => setImageReady(true)} onError={() => setImageReady(false)} />

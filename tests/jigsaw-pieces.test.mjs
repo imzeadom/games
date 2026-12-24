@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { edgeDirection, piecePath, puzzleGrid } from '../app/jigsaw/pieces.ts'
 
-const counts = [12, 16, 20]
+const counts = [12, 16, 20, 30, 40]
 
 function commands(path) {
   return [...path.matchAll(/([A-Z])([^A-Z]*)/g)].map(([, command, values]) => ({
@@ -47,6 +47,14 @@ for (const count of counts) {
   test(count + ' piece geometry has straight outside edges and valid paths', () => {
     const { columns, rows, cellHeight } = puzzleGrid(count)
     assert.equal(columns * rows, count)
+    assert.equal((rows * cellHeight) / (columns * 100), 3 / 4)
+    assert.deepEqual({ columns, rows }, ({
+      12: { columns: 4, rows: 3 },
+      16: { columns: 4, rows: 4 },
+      20: { columns: 5, rows: 4 },
+      30: { columns: 6, rows: 5 },
+      40: { columns: 8, rows: 5 },
+    })[count])
 
     for (let piece = 0; piece < count; piece++) {
       const row = Math.floor(piece / columns)

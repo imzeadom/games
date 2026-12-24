@@ -1,8 +1,10 @@
-export type PuzzleCount = 12 | 16 | 20;
+export const puzzleCounts = [12, 16, 20, 30, 40] as const;
+export type PuzzleCount = (typeof puzzleCounts)[number];
 export type EdgeSide = 'top' | 'right' | 'bottom' | 'left';
 
 export function puzzleGrid(count: PuzzleCount) {
-  const columns = count === 20 ? 5 : 4;
+  const columnsByCount: Record<PuzzleCount, number> = { 12: 4, 16: 4, 20: 5, 30: 6, 40: 8 };
+  const columns = columnsByCount[count];
   const rows = count / columns;
   const cellHeight = (columns * 75) / rows;
   return { columns, rows, cellHeight };

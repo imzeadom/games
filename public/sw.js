@@ -1,4 +1,4 @@
-const CACHE_NAME = "paper-arcade-v16";
+const CACHE_NAME = "paper-arcade-v17";
 const ASSET_REFERENCE_PATTERN =
   /(?:\/assets\/|assets\/|\.\.?\/)[A-Za-z0-9_./-]+\.(?:css|js|woff2?)/g;
 const APP_SHELL = [
@@ -25,7 +25,7 @@ const APP_SHELL = [
     Array.from({ length: 8 }, (_, index) => `/coloring/pages/${theme}-${index + 1}.svg`),
   ),
   ...["animals", "houses", "vehicles", "food"].flatMap((theme) =>
-    Array.from({ length: 12 }, (_, index) => `/jigsaw/${theme}-${String(index + 1).padStart(2, "0")}.webp`),
+    Array.from({ length: 16 }, (_, index) => `/jigsaw/${theme}-${String(index + 1).padStart(2, "0")}.webp`),
   ),
   "/tools/dice",
   "/tools/counter",

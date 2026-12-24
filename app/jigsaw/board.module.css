@@ -113,8 +113,9 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 80%;
-  height: auto;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
   transform: translate(-50%, -50%);
 }
 
@@ -128,7 +129,7 @@
 .pieceOutline {
   fill: none;
   stroke: #fffefa;
-  stroke-width: 4;
+  stroke-width: clamp(1.8px, .55cqw, 3.5px);
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
   paint-order: stroke;
@@ -166,13 +167,15 @@
   justify-items: center;
   min-height: 0;
   grid-auto-rows: minmax(0, 1fr);
-  gap: clamp(7px, .95cqw, 15px);
+  gap: clamp(4px, .72cqw, 11px);
   overflow: visible;
 }
 
 .grid12 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid16 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .grid20 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid30 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.grid40 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 .pieceButton {
   position: relative;
@@ -196,16 +199,18 @@
 .pieceButton:active { cursor: grabbing; }
 .pieceButton:disabled { cursor: default; }
 .pieceButton.selected { z-index: 3; transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 4px #27b4af); }
-.pieceButton.selected .pieceOutline { stroke: #3bc4bd; stroke-width: 5; }
+.pieceButton.selected .pieceOutline { stroke: #3bc4bd; stroke-width: clamp(2.2px, .65cqw, 4px); }
 
 .selectedNote {
-  flex: 0 0 auto;
+  flex: 0 0 20px;
   margin-top: 7px;
   color: #2b8986;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
+
+.noteHidden { visibility: hidden; }
 
 .floating {
   position: fixed;
@@ -233,13 +238,15 @@
 
 .preload { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
-@media (orientation: portrait) and (max-width: 700px), (max-width: 540px) {
+@media (orientation: portrait) and (max-width: 700px), (max-width: 540px), (min-width: 701px) and (max-width: 1024px) and (max-aspect-ratio: 4/5) {
   .root { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.05fr) minmax(0, .95fr); gap: 10px; }
   .boardShell { padding: 8px; border-width: 2px; }
   .tray { padding: 7px 9px 9px; border-radius: 17px; }
   .pieceGrid { gap: 3px 5px; }
   .grid12, .grid16 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .grid20 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .grid30 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .grid40 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .selectedNote { margin-top: 2px; font-size: 10px; line-height: 1.05; }
   .floating { width: clamp(74px, 19vw, 120px); }
 }
@@ -250,6 +257,8 @@
   .tray { padding: 7px 9px; }
   .pieceGrid { gap: 3px 7px; }
   .grid20 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .grid30 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .grid40 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .selectedNote { font-size: 10px; margin-top: 2px; }
 }
 

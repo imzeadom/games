@@ -9,6 +9,7 @@ import type { ThemeId } from "./book";
 import { usePuzzle } from "./usePuzzle";
 import PuzzleBoard from "./PuzzleBoard";
 import { Icon } from "./Icons";
+import { puzzleCounts, type PuzzleCount } from "./pieces";
 import styles from "./jigsaw.module.css";
 
 const themeIcons: Record<ThemeId, "animal" | "house" | "car" | "food"> = { animals: "animal", houses: "house", vehicles: "car", food: "food" };
@@ -16,34 +17,30 @@ const themeColors: Record<ThemeId, string> = { animals: "#f5ac55", houses: "#73c
 
 export default function JigsawPage() {
   const game = usePuzzle();
+  const [pieceFilter, setPieceFilter] = useState<PuzzleCount | null>(null);
   const [more, setMore] = useState(false);
   const [preview, setPreview] = useState(false);
   const [hint, setHint] = useState(0);
-  const [win, setWin] = useState(false);
-  const [announce, setAnnounce] = useState("");
   const winActionRef = useRef<HTMLButtonElement>(null);
   const done = Boolean(game.current && game.placed.length === game.current.count);
-  const filtered = useMemo(() => pictures.filter((picture) => picture.theme === game.theme), [game.theme]);
+  const nextPictures = useMemo(() => pieceFilter === null ? pictures : pictures.filter((picture) => picture.count === pieceFilter), [pieceFilter]);
+  const filtered = useMemo(() => nextPictures.filter((picture) => picture.theme === game.theme), [game.theme, nextPictures]);
 
-  useEffect(() => {
-    if (done && !win) { setWin(true); setAnnounce("太棒啦，拼图完成！"); }
-    if (!done) setWin(false);
-  }, [done, win]);
-  useEffect(() => { if (win) winActionRef.current?.focus(); }, [win]);
+  useEffect(() => { if (done) winActionRef.current?.focus(); }, [done, game.roundKey]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         if (more) setMore(false);
-        else if (game.current) { game.back(); setPreview(false); setWin(false); }
+        else if (game.current) { game.back(); setPreview(false); }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [game, more]);
 
-  const back = () => { game.back(); setPreview(false); setWin(false); setHint(0); };
-  const start = (picture: (typeof pictures)[number]) => { game.start(picture); setPreview(false); setWin(false); setHint(0); };
-  const next = () => { game.next(); setPreview(false); setWin(false); setHint(0); };
+  const back = () => { game.back(); setPreview(false); setHint(0); };
+  const start = (picture: (typeof pictures)[number]) => { game.start(picture); setPreview(false); setHint(0); };
+  const next = () => { game.next(nextPictures); setPreview(false); setHint(0); };
 
   return <main className={`${styles.page} ${game.current ? styles.playing : styles.library}`}>
     {!game.current && <header className={styles.header}>
@@ -61,7 +58,10 @@ export default function JigsawPage() {
       <div className={styles.themeTabs} role="tablist" aria-label="拼图主题">
         {themes.map((theme) => <button key={theme.id} type="button" role="tab" aria-selected={game.theme === theme.id} className={`${styles.themeTab} ${game.theme === theme.id ? styles.themeActive : ""}`} style={{ "--theme-color": themeColors[theme.id] } as React.CSSProperties} onClick={() => game.setTheme(theme.id)}><Icon name={themeIcons[theme.id]}/><span>{theme.title}</span></button>)}
       </div>
-      <div className={styles.cards}>
+      <div className={styles.pieceFilters} role="group" aria-label="拼图片数">
+        {[null, ...puzzleCounts].map((count) => <button key={count ?? "all"} type="button" aria-pressed={pieceFilter === count} className={pieceFilter === count ? styles.pieceFilterActive : ""} onClick={() => setPieceFilter(count)}>{count === null ? "全部" : `${count}片`}</button>)}
+      </div>
+      <div className={`${styles.cards} ${filtered.length <= 2 ? styles.cardsCompact : ""}`}>
         {filtered.map((picture, index) => {
           const progress = game.progress[picture.id] ?? 0;
           const completed = game.completed.includes(picture.id);
@@ -83,7 +83,7 @@ export default function JigsawPage() {
         </div>
       </div>
       <div className={styles.boardArea}>
-        <PuzzleBoard key={game.roundKey} src={game.current.src} title={game.current.title} count={game.current.count} placed={game.placed} order={game.order} onPlace={game.place} onSelect={game.playPick} hint={hint} preview={preview} completedPanel={win ? <div className={styles.winCard} role="region" aria-labelledby="winTitle"><div className={styles.confetti} aria-hidden="true"><Icon name="sparkle"/><Icon name="star"/><Icon name="sparkle"/></div><span className={styles.winStar}><Icon name="star"/></span><h2 id="winTitle">拼得真棒！</h2><p>你把 {game.current.title} 拼完整啦</p><div className={styles.winActions}><button type="button" ref={winActionRef} onClick={() => { game.restart(); setWin(false); setHint(0); }}><Icon name="restart"/>再玩一次</button><button type="button" className={styles.nextButton} onClick={next}>下一张<Icon name="next"/></button></div><button type="button" className={styles.winBack} onClick={back}>回到选图</button></div> : undefined}/>
+        <PuzzleBoard key={game.roundKey} src={game.current.src} title={game.current.title} count={game.current.count} placed={game.placed} order={game.order} onPlace={game.place} onSelect={game.playPick} hint={hint} preview={preview} completedPanel={done ? <div className={styles.winCard} role="region" aria-labelledby="winTitle"><div className={styles.confetti} aria-hidden="true"><Icon name="sparkle"/><Icon name="star"/><Icon name="sparkle"/></div><span className={styles.winStar}><Icon name="star"/></span><h2 id="winTitle">拼得真棒！</h2><p>你把 {game.current.title} 拼完整啦</p><div className={styles.winActions}><button type="button" ref={winActionRef} onClick={() => { game.restart(); setHint(0); }}><Icon name="restart"/>再玩一次</button><button type="button" className={styles.nextButton} onClick={next}>下一张<Icon name="next"/></button></div><button type="button" className={styles.winBack} onClick={back}>回到选图</button></div> : undefined}/>
       </div>
       {!done && <div className={styles.gameControls}>
         <span className={styles.help}><Icon name="sparkle"/>拖动拼片，或点拼片再点空位</span>
@@ -92,7 +92,7 @@ export default function JigsawPage() {
           <button type="button" onClick={() => setHint((value) => value + 1)}><Icon name="hint"/><span>提示</span></button>
         </div>
       </div>}
-      <span className={styles.live} aria-live="polite">{announce}</span>
+      <span className={styles.live} aria-live="polite">{done ? "太棒啦，拼图完成！" : ""}</span>
     </section>}
   </main>;
 }

@@ -104,13 +104,16 @@ export function usePuzzle() {
   const order = activePuzzle?.order ?? [];
 
   useEffect(() => {
-    try {
-      setSaved(readSave(window.localStorage.getItem(STORAGE_KEY)));
-    } catch {
-      // Storage may be unavailable. Start with the same empty state used for SSR.
-    } finally {
-      setReady(true);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        setSaved(readSave(window.localStorage.getItem(STORAGE_KEY)));
+      } catch {
+        // Storage may be unavailable. Start with the same empty state used for SSR.
+      } finally {
+        setReady(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -148,10 +151,11 @@ export function usePuzzle() {
     setRoundKey((key) => key + 1);
   }, [current]);
 
-  const next = useCallback(() => {
+  const next = useCallback((availablePictures: Picture[] = pictures) => {
     if (!current) return;
-    const index = pictures.findIndex((picture) => picture.id === current.id);
-    const nextPicture = pictures[(index + 1) % pictures.length];
+    const sequence = availablePictures.length ? availablePictures : pictures;
+    const index = sequence.findIndex((picture) => picture.id === current.id);
+    const nextPicture = sequence[(index + 1) % sequence.length];
     setSaved((previous) => ({ ...previous, theme: nextPicture.theme }));
     start(nextPicture);
   }, [current, start]);
