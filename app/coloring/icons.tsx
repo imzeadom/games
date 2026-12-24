@@ -7,7 +7,7 @@ export function ToolIcon({ tool }: { tool: Tool }) {
   return <svg viewBox="0 0 100 100" aria-hidden="true" fill="none" overflow="hidden"><image width={500} height={100} x={-index[tool] * 100} href="/coloring/tools.webp" /></svg>;
 }
 
-type IconName = "back" | "gallery" | "save" | "undo" | "redo" | "clear" | "prev" | "next" | "close" | "check" | "more" | "paw" | "palette";
+type IconName = "back" | "gallery" | "save" | "print" | "undo" | "redo" | "clear" | "prev" | "next" | "close" | "check" | "more" | "paw" | "palette";
 
 export function Icon({ name }: { name: IconName }) {
   const common = { "aria-hidden": true as const, fill: "none", stroke: "currentColor", strokeWidth: 2.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -17,6 +17,7 @@ export function Icon({ name }: { name: IconName }) {
     switch (name) {
       case "back": return <path d="m19 6-10 10 10 10M10 16h16"/>;
       case "save": return <><path d="M16 5v16m-6-6 6 6 6-6"/><path d="M5 21v5h22v-5"/></>;
+      case "print": return <><path d="M9 10V4h14v6M9 22H6a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-3"/><path d="M9 18h14v10H9zM24 14h.01"/></>;
       case "undo": return <path d="M10 9H4l6-6M4 9h14a9 9 0 0 1 0 18h-4"/>;
       case "redo": return <path d="M22 9h6l-6-6m6 6H14a9 9 0 0 0 0 18h4"/>;
       case "clear": return <><path d="M7 10h18l-1.5 16h-15zM5 7h22M12 7V4h8v3"/><path d="M13 13v9m6-9v9" strokeWidth="2"/></>;

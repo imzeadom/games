@@ -41,8 +41,13 @@ export default function ColoringPage() {
   const [savedThumbs, setSavedThumbs] = useState<Record<string, string>>({});
   const [more, setMore] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [printDialogOpen, setPrintDialogOpen] = useState(false);
   const [toast, setToast] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const outlineRef = useRef<HTMLCanvasElement | null>(null);
+  const printDialogRef = useRef<HTMLDialogElement>(null);
+  const printCanvasRef = useRef<HTMLCanvasElement>(null);
+  const printChoiceRef = useRef<"original" | "colored">("colored");
   const engineRef = useRef<ColoringEngine | null>(null);
   const loadId = useRef(0);
   const enginePictureId = useRef("");
@@ -106,6 +111,7 @@ export default function ColoringPage() {
         }
         if (cancelled || requestId !== loadId.current || !canvasRef.current) { if (savedUrl) URL.revokeObjectURL(savedUrl); return; }
         const engine = new ColoringEngine(canvasRef.current, outline, savedImage);
+        outlineRef.current = outline;
         if (savedUrl) URL.revokeObjectURL(savedUrl);
         engineRef.current = engine;
         enginePictureId.current = picture.id;
@@ -118,6 +124,52 @@ export default function ColoringPage() {
     void initialize();
     return () => { cancelled = true; };
   }, [picture, storageChecked, announce, syncHistory]);
+
+  useEffect(() => {
+    const dialog = printDialogRef.current;
+    if (!dialog) return;
+    if (printDialogOpen && !dialog.open) dialog.showModal();
+    if (!printDialogOpen && dialog.open) dialog.close();
+  }, [printDialogOpen]);
+
+  useEffect(() => {
+    if (!printDialogOpen || !ready) return;
+    const coloredPreview = document.querySelector<HTMLCanvasElement>(`[data-print-preview="colored"]`);
+    const originalPreview = document.querySelector<HTMLCanvasElement>(`[data-print-preview="original"]`);
+    const colored = canvasRef.current;
+    const outline = outlineRef.current;
+    for (const [preview, source] of [[coloredPreview, colored], [originalPreview, outline]] as const) {
+      const context = preview?.getContext("2d");
+      if (!preview || !context || !source) continue;
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, preview.width, preview.height);
+      context.drawImage(source, 0, 0, preview.width, preview.height);
+    }
+  }, [printDialogOpen, ready, picture.id]);
+
+  useEffect(() => {
+    const canvas = printCanvasRef.current;
+    if (!canvas) return;
+    const renderPrint = () => {
+      const context = canvas.getContext("2d");
+      const source = printChoiceRef.current === "original" ? outlineRef.current : canvasRef.current;
+      if (!context || !source) return;
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    };
+    const onAfterPrint = () => {
+      printChoiceRef.current = "colored";
+      setPrintDialogOpen(false);
+    };
+    window.addEventListener("beforeprint", renderPrint);
+    window.addEventListener("afterprint", onAfterPrint);
+    return () => {
+      window.removeEventListener("beforeprint", renderPrint);
+      window.removeEventListener("afterprint", onAfterPrint);
+    };
+  }, []);
 
   useEffect(() => {
     if (!gallery) return;
@@ -153,7 +205,7 @@ export default function ColoringPage() {
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "z") return;
-      if (gallery) return;
+      if (gallery || printDialogOpen) return;
       event.preventDefault();
       const engine = engineRef.current;
           if (!engine || enginePictureId.current !== picture.id) return;
@@ -162,7 +214,7 @@ export default function ColoringPage() {
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [gallery, picture.id, saveCurrent, syncHistory]);
+  }, [gallery, printDialogOpen, picture.id, saveCurrent, syncHistory]);
 
   const selectPicture = (next: Picture) => {
     setReadyPicture("");
@@ -204,6 +256,12 @@ export default function ColoringPage() {
       setTimeout(() => URL.revokeObjectURL(url), 1000); announce("画好啦，收进作品夹！");
     }, "image/png");
   };
+  const printPicture = (choice: "original" | "colored") => {
+    if (!ready || enginePictureId.current !== picture.id) return;
+    printChoiceRef.current = choice;
+    setPrintDialogOpen(false);
+    requestAnimationFrame(() => window.print());
+  };
 
   return <main className={styles.desk}>
     <header className={styles.header}>
@@ -211,6 +269,7 @@ export default function ColoringPage() {
       <div className={styles.actions}>
         <button type="button" className={styles.galleryButton} onClick={() => setGallery(true)}><Icon name="gallery"/><span>选图</span></button>
         <button type="button" className={styles.saveButton} onClick={download} disabled={!ready}><Icon name="save"/><span>保存作品</span></button>
+        <button type="button" className={styles.printButton} onClick={() => setPrintDialogOpen(true)} disabled={!ready} aria-label="打印" title="打印"><Icon name="print"/><span>打印</span></button>
         <div className={styles.moreWrap}><button type="button" className={styles.moreButton} aria-label="更多" aria-expanded={more} onClick={() => setMore(!more)}><Icon name="more"/></button>
           {more && <div className={styles.moreMenu}><p>选个颜色，点一下填色，或按住画笔慢慢涂。</p><PwaMenuActions /></div>}
         </div>
@@ -238,6 +297,14 @@ export default function ColoringPage() {
     </nav>
     {gallery && <div className={styles.modalBackdrop} role="presentation" onPointerDown={(event) => { if (event.target === event.currentTarget) setGallery(false); }}><section className={styles.galleryDialog} role="dialog" aria-modal="true" aria-labelledby="galleryTitle"><header className={styles.dialogHeader}><h2 id="galleryTitle">挑一张喜欢的画</h2><button type="button" aria-label="关闭选图" onClick={() => setGallery(false)}><Icon name="close"/></button></header><div className={styles.themeTabs}>{themes.map((theme) => <button type="button" key={theme.id} className={themeId === theme.id ? styles.themeActive : ""} aria-pressed={themeId === theme.id} onClick={() => setThemeId(theme.id)}>{theme.name}</button>)}</div><div className={styles.pictureGrid}>{(themes.find((theme) => theme.id === themeId)?.pictures ?? []).map((item, index) => <button type="button" key={item.id} className={`${styles.pictureCard} ${picture.id === item.id ? styles.pictureActive : ""}`} aria-pressed={picture.id === item.id} onClick={() => selectPicture(item)}><span className={styles.thumb}><NextImage src={savedThumbs[item.id] ?? item.src} alt="" width={100} height={100} unoptimized loading={index > 3 ? "lazy" : "eager"}/></span><b>{item.name}</b><small>{index + 1} / 8</small></button>)}</div></section></div>}
     {confirmClear && <div className={styles.modalBackdrop} role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setConfirmClear(false); }}><section className={styles.confirmDialog} role="dialog" aria-modal="true" aria-labelledby="clearTitle"><div className={styles.confirmIcon}><Icon name="clear"/></div><h2 id="clearTitle">要把这张画擦干净吗？</h2><p>清空后也可以按撤销找回来。</p><div><button type="button" onClick={() => setConfirmClear(false)}>再想想</button><button type="button" onClick={clear}>清空画纸</button></div></section></div>}
+    <dialog ref={printDialogRef} className={styles.printDialog} aria-labelledby="printTitle" onClose={() => setPrintDialogOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) setPrintDialogOpen(false); }}>
+      <header className={styles.dialogHeader}><h2 id="printTitle">选一张打印</h2><button type="button" aria-label="关闭打印选项" onClick={() => setPrintDialogOpen(false)}><Icon name="close"/></button></header>
+      <div className={styles.printChoices}>
+        <button type="button" className={styles.printChoice} onClick={() => printPicture("original")} disabled={!ready}><canvas data-print-preview="original" width="240" height="180"/><b>打印原图</b></button>
+        <button type="button" className={styles.printChoice} onClick={() => printPicture("colored")} disabled={!ready}><canvas data-print-preview="colored" width="240" height="180"/><b>打印涂色图</b></button>
+      </div>
+    </dialog>
+    <section className={styles.printPage} aria-hidden="true"><canvas ref={printCanvasRef} width="1200" height="900"/></section>
     {toast && <div className={styles.toast} role="status"><Icon name="check"/>{toast}</div>}
   </main>;
 }

@@ -23,12 +23,13 @@
 .back svg, .moreButton svg { width: 24px; height: 24px; }
 .back:active, .moreButton:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .actions { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 0 auto; }
-.galleryButton, .saveButton { min-height: 48px; border: 2px solid var(--ink); border-radius: 17px; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 17px; font: inherit; font-size: 16px; font-weight: 850; box-shadow: 0 3px 0 var(--ink); cursor: pointer; transition: transform .14s, box-shadow .14s; }
+.galleryButton, .saveButton, .printButton { min-height: 48px; border: 2px solid var(--ink); border-radius: 17px; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 17px; font: inherit; font-size: 16px; font-weight: 850; box-shadow: 0 3px 0 var(--ink); cursor: pointer; transition: transform .14s, box-shadow .14s; }
 .galleryButton { background: #fff; }
 .saveButton { background: #ffd34d; }
-.galleryButton svg, .saveButton svg { width: 26px; height: 26px; }
-.galleryButton:active, .saveButton:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-.saveButton:disabled { opacity: .55; cursor: wait; }
+.printButton { background: #bfeee0; }
+.galleryButton svg, .saveButton svg, .printButton svg { width: 26px; height: 26px; }
+.galleryButton:active, .saveButton:active, .printButton:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.saveButton:disabled, .printButton:disabled { opacity: .55; cursor: wait; }
 .moreWrap { position: relative; }
 .moreMenu { position: absolute; z-index: 5; right: 0; top: calc(100% + 9px); width: 264px; padding: 12px; border: 2px solid var(--ink); border-radius: 16px; background: #fffefa; box-shadow: 0 5px 0 rgba(41,37,56,.2); }
 .moreMenu p { margin: 2px 4px 10px; font-size: 13px; line-height: 1.5; font-weight: 700; }
@@ -101,6 +102,15 @@
 .confirmDialog > div:last-child { display: flex; justify-content: center; gap: 9px; }
 .confirmDialog > div:last-child button { border: 2px solid var(--ink); border-radius: 12px; padding: 9px 14px; background: white; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
 .confirmDialog > div:last-child button:last-child { background: #ffd34d; }
+.printDialog { position: fixed; inset: 0; margin: auto; width: min(560px, calc(100vw - 28px)); max-width: 560px; max-height: min(90svh, 620px); overflow: auto; padding: 20px; border: 3px solid var(--ink); border-radius: 25px; color: var(--ink); background: #fffaf0; box-shadow: 0 9px 0 rgba(41,37,56,.25); }
+.printDialog .dialogHeader h2 { font-weight: 850; }
+.printDialog::backdrop { background: rgba(37,31,48,.5); backdrop-filter: blur(5px); }
+.printChoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.printChoice { min-width: 0; display: grid; gap: 8px; justify-items: center; padding: 10px; border: 2px solid var(--ink); border-radius: 16px; color: var(--ink); background: #fff; box-shadow: 0 3px 0 var(--ink); font: inherit; font-size: 15px; font-weight: 850; cursor: pointer; }
+.printChoice:hover { background: #fff1ae; }
+.printChoice:disabled { opacity: .5; cursor: wait; }
+.printChoice canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border: 1px solid #e4ddcf; border-radius: 9px; background: white; }
+.printPage { display: none; }
 .toast { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; max-width: calc(100vw - 24px); padding: 11px 17px; border: 2px solid var(--ink); border-radius: 999px; background: #fffefa; box-shadow: 0 4px 0 var(--ink); font-size: 14px; font-weight: 850; white-space: nowrap; }
 .toast svg { color: #50a979; width: 21px; height: 21px; }
 .desk button:focus-visible, .desk a:focus-visible, .desk input:focus-visible { outline: 3px solid #4089e8; outline-offset: 3px; }
@@ -115,9 +125,9 @@
   .back, .moreButton { width: 37px; height: 37px; }
   .back svg, .moreButton svg { width: 20px; height: 20px; }
   .actions { min-width: 0; flex: 0 0 auto; gap: 4px; }
-  .galleryButton, .saveButton, .moreButton { white-space: nowrap; flex-shrink: 0; }
-  .galleryButton, .saveButton { min-height: 38px; padding: 0 8px; border-radius: 13px; gap: 3px; font-size: 11px; }
-  .galleryButton svg, .saveButton svg { width: 21px; height: 21px; }
+  .galleryButton, .saveButton, .printButton, .moreButton { white-space: nowrap; flex-shrink: 0; }
+  .galleryButton, .saveButton, .printButton { min-height: 38px; padding: 0 8px; border-radius: 13px; gap: 3px; font-size: 11px; }
+  .galleryButton svg, .saveButton svg, .printButton svg { width: 21px; height: 21px; }
   .playArea { display: contents; }
   .paperStack { order: 1; width: min(100%, calc((100svh - 292px) * 1.333333)); max-width: 100%; padding: 4px 4px 8px; }
   .paper { border-radius: 17px; border-width: 2px; }
@@ -153,19 +163,34 @@
   .controls { grid-template-columns: 72px minmax(0, 1fr) 38px; column-gap: 5px; }
   .history { gap: 3px; }
   .history button { min-width: 33px; width: 33px; }
-  .saveButton span, .clearButton span { display: none; }
-  .saveButton { width: 38px; padding: 0; }
+  .saveButton span, .printButton span, .clearButton span { display: none; }
+  .saveButton, .printButton { width: 38px; padding: 0; }
   .clearButton { width: 34px; min-width: 34px; padding: 0; }
   .moreButton { width: 34px; height: 34px; }
   .back { width: 34px; height: 34px; }
   .brand h1 img { width: clamp(100px, 28vw, 125px); }
   .galleryDialog { padding: 13px; border-radius: 19px; }
+  .printDialog { padding: 13px; border-radius: 19px; }
+  .printChoices { gap: 8px; margin-top: 10px; }
+  .printChoice { padding: 7px; gap: 6px; font-size: 12px; }
   .dialogHeader h2 { font-size: 20px; }
   .themeTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 12px 0; }
   .themeTabs button { min-width: 0; width: 100%; padding: 7px 2px; font-size: 12px; }
   .pictureGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .thumb { height: 86px; }
   .thumb img { width: 78px; height: 78px; }
+}
+
+@media (max-width: 380px) {
+  .desk { padding-left: 8px; padding-right: 8px; }
+  .header { gap: 4px; }
+  .brand { gap: 4px; }
+  .brand h1 img { width: clamp(88px, 27vw, 106px); }
+  .actions { gap: 3px; }
+  .galleryButton, .saveButton, .printButton { padding-left: 5px; padding-right: 5px; }
+  .saveButton, .printButton { width: 34px; }
+  .moreButton { width: 32px; height: 32px; }
+  .back { width: 32px; height: 32px; }
 }
 @media (max-height: 700px) and (min-width: 621px) { .desk { padding-top: 6px; padding-bottom: 6px; } .header { min-height: 46px; margin-bottom: 0; } .brand h1, .brand h1 img { max-height: 42px; } .toolTray { padding: 6px; gap: 3px; } .toolButton { min-height: 61px; } .toolButton svg { width: 43px; height: 43px; } .palette { padding: 8px; } .paletteGrid { gap: 5px; } .swatch, .customSwatch { width: 36px; } .controls { min-height: 42px; margin-top: 0; } }
 @media (max-width: 900px) and (max-height: 500px) {
@@ -208,4 +233,13 @@
   .history button { width: 40px; }
   .pageNav > button { width: 38px; min-width: 38px; }
   .clearButton { width: 40px; min-width: 40px; }
+}
+
+@page coloring-print { size: A4 landscape; margin: 12mm; }
+@media print {
+  .desk { display: block; width: 100%; height: auto; min-height: 0; overflow: visible; padding: 0; background: #fff; page: coloring-print; }
+  .desk > :not(.printPage) { display: none !important; }
+  .printPage { page: coloring-print; display: block !important; position: static; width: 100%; height: calc(100vh - 1px); min-height: 0; margin: 0; padding: 0; background: #fff; break-after: avoid-page; }
+  .printPage canvas { display: block; width: 100%; height: calc(100vh - 1px); margin: 0 auto; aspect-ratio: 4 / 3; object-fit: contain; }
+  .printDialog, .printDialog::backdrop { display: none !important; }
 }
